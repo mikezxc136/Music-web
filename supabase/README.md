@@ -2,24 +2,47 @@
 
 Backend của Học Đàn Hát chạy hoàn toàn trên Supabase: đăng nhập (Auth), database Postgres
 và phân quyền bằng Row Level Security. Website tĩnh trên GitHub Pages gọi thẳng Supabase
-bằng **anon key**; không có server riêng.
+bằng **publishable key** (`sb_publishable_…`); không có server riêng.
 
 ## Cài đặt lần đầu
 
 1. Mở Supabase Dashboard → **SQL Editor**.
 2. Dán toàn bộ `migrations/0001_init.sql` → Run.
 3. Dán toàn bộ `migrations/0002_seed_courses.sql` → Run.
-4. Vào **Project Settings → API**, copy **anon public key** dán vào `assets/js/config.js`
-   (mục `supabaseAnonKey`). Khóa này được phép công khai.
-5. Vào **Authentication → URL Configuration**, đặt Site URL là địa chỉ website
+4. Dán toàn bộ `migrations/0003_quan_ly.sql` → Run (cần cho khu quản lý).
+5. Vào **Project Settings → API Keys**, copy **Publishable key** (`sb_publishable_…`) dán vào
+   `assets/js/config.js` (mục `supabaseAnonKey`). Khóa này được phép công khai.
+   **Không bao giờ** dán secret key (`sb_secret_…`) vào đó.
+6. Vào **Authentication → URL Configuration**, đặt Site URL là địa chỉ website
    (ví dụ `https://mikezxc136.github.io/Music-web/`).
 
-Không chạy lại `0001_init.sql` lần thứ hai (sẽ báo lỗi "already exists"). Thay đổi schema về sau
-viết thành file mới `0003_...sql`, không sửa file cũ.
+Không chạy lại `0001_init.sql` lần thứ hai (sẽ báo lỗi "already exists"). `0003` chạy lại không
+sao. Thay đổi schema về sau viết thành file mới `0004_...sql`, không sửa file cũ.
+
+## Đăng nhập, đăng ký và email
+
+Các trang `dang-ky.html`, `quen-mat-khau.html` gửi email có link quay về website. Cần cấu hình:
+
+1. **Authentication → URL Configuration**
+   - Site URL: `https://mikezxc136.github.io/Music-web/`
+   - Redirect URLs: thêm `https://mikezxc136.github.io/Music-web/**` (và `http://localhost:8080/**`
+     nếu thử trên máy). Thiếu bước này, link trong email sẽ trỏ sai trang.
+2. **Gửi email (SMTP).** Dịch vụ email mặc định của Supabase chỉ gửi tới email của thành viên team
+   dự án, số lượng mỗi giờ rất ít, và không dành cho chạy thật. Trước khi mở cho học viên thật:
+   **Authentication → Emails → SMTP Settings**, bật Custom SMTP với một dịch vụ gửi email
+   (Resend, Brevo, Mailtrap…), rồi nâng giới hạn ở **Authentication → Rate Limits**.
+3. **Thử nghiệm khi chưa có SMTP:** có thể tạm tắt **Confirm email** (Authentication → Sign In /
+   Providers → Email). Khi tắt, đăng ký xong là vào thẳng trang tài khoản. Nhớ bật lại trước khi
+   mở cho học viên thật, nếu không ai cũng đăng ký được bằng email của người khác.
+4. Nên dịch mẫu email sang tiếng Việt ở **Authentication → Emails → Templates**.
 
 ## Tạo tài khoản admin và giáo viên
 
-Ai đăng ký cũng là **học viên**. Nâng quyền bằng SQL Editor:
+Ai đăng ký cũng là **học viên**. Tạo tài khoản cho giáo viên / admin:
+
+1. **Authentication → Users → Add user → Create new user**: nhập email, mật khẩu, tích
+   **Auto Confirm User**.
+2. Nâng quyền bằng SQL Editor:
 
 ```sql
 update public.profiles set role = 'admin'
@@ -29,7 +52,9 @@ update public.profiles set role = 'teacher'
 where id = (select id from auth.users where email = 'email-giao-vien@example.com');
 ```
 
-Sau khi có một admin, admin đổi vai trò người khác được từ giao diện quản trị (khi làm xong).
+Đăng nhập tại `dang-nhap.html` trên website; tài khoản admin / giáo viên được chuyển vào `quan-ly/`.
+Khi đã có một admin, các tài khoản khác đổi vai trò được ở `quan-ly/hoc-vien.html` (chọn người →
+Vai trò tài khoản). Không có trang đăng ký admin: mọi người đăng ký đều là học viên.
 
 ## Mở bán một khóa
 

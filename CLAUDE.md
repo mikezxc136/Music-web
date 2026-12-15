@@ -6,18 +6,23 @@ Website bán khóa học thanh nhạc của thương hiệu **Học Đàn Hát �
 ## Trạng thái hiện tại
 
 **Giai đoạn 1–2.** Trang chủ tĩnh (`index.html`) đã xong. Backend Supabase đã chạy migration `0001`
-và đã test kết nối từ trang GitHub Pages bằng publishable key (phân quyền đúng). Lớp gọi API
-(`assets/js/api.js`) có sẵn nhưng **chưa trang nào dùng tới**: chưa có trang đăng nhập, đăng ký,
-mua khóa hay xem video. Webhook thanh toán chưa viết.
+và đã test kết nối từ trang GitHub Pages bằng publishable key (phân quyền đúng).
 
-Khu quản lý giáo viên / admin (Tổng quan, Soạn bài học, Học viên và tiến độ) mới là mockup trên
-canvas thiết kế, **chờ chủ dự án duyệt**, chưa code.
+**Khu quản lý bản 1 đã code** (theo mockup trên canvas thiết kế): `dang-nhap.html` và thư mục
+`quan-ly/` gồm Tổng quan, Khóa học (soạn bài: thêm / sửa / xóa / đổi thứ tự / nháp / học thử;
+thông tin và giá; tạo khóa), Học viên (tiến độ từng bài, lọc, cấp khóa thủ công). Cần migration `0003`.
+Chưa có: tải video, tài liệu đính kèm, trang đơn hàng, quyền xem học viên cho giáo viên không phải admin.
+
+**Phía học viên:** đăng ký (`dang-ky.html`), đăng nhập dùng chung (`dang-nhap.html`), quên mật khẩu
+(`quen-mat-khau.html`), trang tài khoản (`tai-khoan.html`: khóa của tôi, tiến độ, sửa thông tin, đổi
+mật khẩu). Chưa có: mua khóa, xem video. Trang chủ vẫn dùng nội dung soạn sẵn (`data.js`), chưa lấy
+từ database. Webhook thanh toán chưa viết.
 
 - Repo: https://github.com/mikezxc136/Music-web (nhánh `main`)
 - Hosting: GitHub Pages, kiểu "Deploy from a branch" (`main`, thư mục gốc). Push vào `main` là lên web.
 - Không có bước build, không có `package.json`. HTML, CSS, JavaScript thuần.
 - Backend: **Supabase** (Auth + Postgres + Row Level Security). Không có server riêng; trình duyệt
-  gọi thẳng Supabase bằng anon key. Chi tiết: `supabase/README.md`.
+  gọi thẳng Supabase bằng publishable key. Chi tiết: `supabase/README.md`.
 
 ## Sản phẩm
 
@@ -36,6 +41,20 @@ assets/js/data.js        Dữ liệu bài hát (window.HDH_SONGS, window.HDH_GEN
 assets/js/main.js        Menu điện thoại, render + lọc bài hát, thông báo "sắp ra mắt"
 assets/js/config.js      Cấu hình công khai: supabaseUrl, supabaseAnonKey (được commit)
 assets/js/api.js         Lớp gọi backend: window.HDH.api (đăng nhập, khóa học, đơn hàng, tiến độ)
+                         và window.HDH.api.admin cho khu quản lý
+assets/css/quan-ly.css   CSS của khu quản lý và trang đăng nhập (nạp sau styles.css)
+assets/js/quan-ly.js     Dùng chung khu quản lý: window.HDH.ql (h() dựng phần tử, guard() kiểm tra
+                         đăng nhập, friendly() đổi lỗi sang tiếng Việt, enrollmentStats() tính tiến độ)
+assets/js/ql-*.js        Script từng trang quản lý: ql-tong-quan, ql-khoa-hoc, ql-hoc-vien
+assets/js/dang-nhap.js   Đăng nhập dùng chung: admin / giáo viên → quan-ly/, học viên → tai-khoan.html.
+                         Tham số ?next= chỉ nhận đường dẫn quan-ly/… (chặn chuyển hướng ra ngoài)
+assets/js/dang-ky.js, quen-mat-khau.js, tai-khoan.js   Script của các trang tương ứng
+dang-nhap.html           Đăng nhập (mọi vai trò)
+dang-ky.html             Đăng ký: luôn tạo tài khoản học viên. Không có trang đăng ký admin (cố ý)
+quen-mat-khau.html       Bước 1 gửi link qua email; bước 2 (mở từ link, #type=recovery) đặt mật khẩu mới
+tai-khoan.html           Trang của học viên sau khi đăng nhập
+quan-ly/                 index.html (Tổng quan), khoa-hoc.html (?khoa=slug), hoc-vien.html (?khoa=, ?tinh-trang=)
+tests/                   Test giao diện khu quản lý bằng dữ liệu giả (xem mục Chạy và kiểm tra)
 supabase/migrations/     SQL schema + phân quyền. File đã chạy thì không sửa, thêm file mới
 supabase/README.md       Cách cài backend, bảng phân quyền, luồng thanh toán
 assets/img/              Logo, favicon. Ảnh bài hát đặt ở assets/img/songs/
@@ -52,9 +71,19 @@ scripts/kiem-tra-bi-mat.sh  Quét bí mật trước khi commit / push (bắt bu
 python3 -m http.server 8080    # rồi mở http://localhost:8080
 ```
 
-Không có test tự động. Trước khi báo xong một thay đổi giao diện, phải mở trang và kiểm tra ở
-hai bề rộng: **1440px** (máy tính) và **390px** (điện thoại). Kiểm tra: không tràn ngang,
-menu điện thoại mở được, bộ lọc bài hát chạy, console không có lỗi.
+Trước khi báo xong một thay đổi giao diện, phải mở trang và kiểm tra ở hai bề rộng: **1440px**
+(máy tính) và **390px** (điện thoại). Kiểm tra: không tràn ngang, menu điện thoại mở được, bộ lọc
+bài hát chạy, console không có lỗi.
+
+Khu quản lý có test tự động, không cần Supabase:
+
+```bash
+python3 tests/kiem-tra-quan-ly.py     # cần: pip install playwright && python -m playwright install chromium
+```
+
+Script thay `api.js` bằng `tests/fake-api.js` (dữ liệu giả, email `@example.com`), chạy ở 1440px và
+390px, chụp ảnh vào `tests/anh/`. Sửa khu quản lý thì chạy lại; thêm chức năng thì thêm hàm giả vào
+`fake-api.js` (cùng tên, cùng kiểu trả về với `api.js`) và thêm bước kiểm tra.
 
 ## Backend (Supabase)
 
@@ -71,9 +100,22 @@ menu điện thoại mở được, bộ lọc bài hát chạy, console không 
   Chủ dự án chạy SQL trong SQL Editor. Thử SQL trên Postgres cục bộ với schema `auth` giả lập trước
   khi giao. Để kiểm tra đọc dữ liệu và phân quyền, chạy `fetch` bằng publishable key trong trình duyệt
   tích hợp, từ trang trên GitHub Pages. Chỉ đọc; không tạo tài khoản hay dữ liệu khi chưa được đồng ý.
+- Migration `0003_quan_ly.sql`: bài học có `is_published` (bài mới mặc định nháp, khách và học viên
+  không thấy bài nháp), RPC `reorder_lessons` (đổi thứ tự trong một giao dịch), `profiles.email`
+  (đồng bộ từ tài khoản đăng nhập, không sửa tay qua API được), học viên vẫn học tiếp khóa đã ngừng bán.
+- Tài khoản: ai đăng ký cũng là học viên. Admin / giáo viên được nâng quyền bởi admin khác (trang
+  Học viên → Vai trò tài khoản) hoặc bằng SQL cho admin đầu tiên. Không bao giờ làm trang hay tham số
+  cho phép tự chọn vai trò khi đăng ký.
+- Email xác nhận / đặt lại mật khẩu: link trỏ về `tai-khoan.html` và `quen-mat-khau.html` trên chính
+  website, nên các địa chỉ đó phải nằm trong Authentication → URL Configuration → Redirect URLs.
+  Dịch vụ email mặc định của Supabase chỉ gửi cho thành viên team dự án và giới hạn rất thấp; trước
+  khi mở cho học viên thật phải cấu hình SMTP riêng (xem `supabase/README.md`).
+- Khu quản lý chỉ ẩn / hiện nút theo vai trò (`guard()` trong `quan-ly.js`). Quyền thật là RLS:
+  đừng bao giờ dựa vào việc ẩn nút để chặn thao tác.
 - Đã biết: giáo viên (không phải admin) chưa đọc được hồ sơ và tiến độ học viên của khóa mình, vì
-  `profiles` và `lesson_progress` chỉ cho chính chủ và admin đọc. Khi làm khu quản lý, thêm policy
-  giới hạn đúng học viên của khóa đó, chỉ lộ họ tên, không lộ số điện thoại.
+  `profiles` và `lesson_progress` chỉ cho chính chủ và admin đọc. Trang Học viên hiện chỉ dành cho
+  admin. Khi bổ sung, thêm policy giới hạn đúng học viên của khóa đó và chỉ lộ họ tên (dùng view),
+  không lộ email hay số điện thoại.
 
 ## Thiết kế — đã được chủ dự án duyệt, giữ nguyên
 
@@ -171,12 +213,11 @@ tương ứng, rồi mới gỡ khỏi code. Chỉ xóa ở commit sau là khôn
 
 ## Lộ trình
 
-1. **Web tĩnh (đang làm):** trang chủ ✔. Tiếp theo: trang chi tiết từng khóa, trang đăng nhập /
-   đăng ký, trang xem video, bảng điều khiển học viên, giáo viên, admin (giao diện trước).
-   Bổ sung hình ảnh thật và chỉnh lại header, footer theo yêu cầu chủ dự án.
-2. **Backend:** schema + phân quyền ✔ (cần chủ dự án chạy SQL và điền anon key). Tiếp theo: nối
-   các trang đăng nhập / đăng ký / tài khoản vào `HDH.api`, lấy khóa học và bài hát từ database
-   thay cho `data.js`.
+1. **Web tĩnh (đang làm):** trang chủ ✔, đăng nhập ✔, khu quản lý bản 1 ✔. Tiếp theo: trang chi
+   tiết từng khóa, đăng ký, trang xem video, khu học viên (giao diện trước). Bổ sung hình ảnh thật
+   và chỉnh lại header, footer theo yêu cầu chủ dự án.
+2. **Backend:** schema + phân quyền ✔, kết nối ✔, khu quản lý dùng thật ✔. Tiếp theo: trang chủ
+   lấy khóa học và bài hát từ database thay cho `data.js`; trang đơn hàng cho admin.
 3. **Thanh toán QR:** tạo mã QR theo đơn, webhook xác nhận, tự mở khóa học.
 4. **Video:** nơi lưu có chống tải lậu, ghi nhớ tiến độ học.
 5. **Production:** tên miền riêng, hosting chính thức, sao lưu, theo dõi lỗi.

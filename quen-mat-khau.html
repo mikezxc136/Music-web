@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quên mật khẩu — Học Đàn Hát</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/quan-ly.css">
+</head>
+<body>
+<main class="auth-page">
+  <div class="auth-card">
+    <a class="ql-brand" href="index.html">
+      <img src="assets/img/logo.png" alt="Logo Học Đàn Hát" width="44" height="44">
+      <span class="ql-brand-text"><span class="ql-brand-name">Học Đàn Hát</span><span class="ql-brand-sub">Piano &amp; Thanh Nhạc</span></span>
+    </a>
+    <div>
+      <h1 class="auth-title" id="pw-title">Quên mật khẩu</h1>
+      <p class="muted" style="margin: 6px 0 0" id="pw-lead">Nhập email đã đăng ký, chúng tôi sẽ gửi link để bạn đặt mật khẩu mới.</p>
+    </div>
+
+    <!-- Bước 1: xin link đặt lại -->
+    <form class="auth-form" id="request-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <button class="btn btn-dark btn-block" type="submit" id="request-submit">Gửi link đặt lại mật khẩu</button>
+    </form>
+
+    <!-- Bước 2: mở từ link trong email, đặt mật khẩu mới -->
+    <form class="auth-form" id="new-form" novalidate hidden>
+      <div class="field">
+        <label for="password">Mật khẩu mới</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <span class="hint">Ít nhất 8 ký tự.</span>
+      </div>
+      <div class="field">
+        <label for="password2">Nhập lại mật khẩu mới</label>
+        <input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required>
+      </div>
+      <button class="btn btn-dark btn-block" type="submit" id="new-submit">Lưu mật khẩu mới</button>
+    </form>
+
+    <p class="form-error" id="pw-error" role="alert" hidden></p>
+    <div class="auth-form" id="pw-done" hidden></div>
+    <div class="auth-links">
+      <a class="link" href="dang-nhap.html">Quay lại đăng nhập</a>
+      <a class="link" href="index.html">← Về trang chủ</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/quan-ly.js"></script>
+<script src="assets/js/quen-mat-khau.js"></script>
+</body>
+</html>

@@ -15,6 +15,11 @@ exports/
 supabase/.temp/
 supabase/.branches/
 
+# Ảnh chụp và file tạm khi chạy test
+tests/anh/
+__pycache__/
+*.pyc
+
 # Hệ điều hành / editor
 .DS_Store
 Thumbs.db

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Đăng nhập — Học Đàn Hát</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/quan-ly.css">
+</head>
+<body>
+<main class="auth-page">
+  <div class="auth-card">
+    <a class="ql-brand" href="index.html">
+      <img src="assets/img/logo.png" alt="Logo Học Đàn Hát" width="44" height="44">
+      <span class="ql-brand-text"><span class="ql-brand-name">Học Đàn Hát</span><span class="ql-brand-sub">Piano &amp; Thanh Nhạc</span></span>
+    </a>
+    <div>
+      <h1 class="auth-title">Đăng nhập</h1>
+      <p class="muted" style="margin: 6px 0 0">Đăng nhập để học và theo dõi tiến độ. Giáo viên và quản trị dùng chung trang này.</p>
+    </div>
+    <form class="auth-form" id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+          <label for="password">Mật khẩu</label>
+          <a class="link" href="quen-mat-khau.html" style="font-size: 14px">Quên mật khẩu?</a>
+        </div>
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn-dark btn-block" type="submit" id="login-submit">Đăng nhập</button>
+    </form>
+    <div class="auth-links">
+      <span>Chưa có tài khoản? <a class="link" href="dang-ky.html">Đăng ký</a></span>
+      <a class="link" href="index.html">← Về trang chủ</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/quan-ly.js"></script>
+<script src="assets/js/dang-nhap.js"></script>
+</body>
+</html>

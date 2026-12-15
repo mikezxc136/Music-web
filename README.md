@@ -45,6 +45,19 @@ python3 -m http.server 8080
 
 Lưu ý: với tài khoản GitHub miễn phí, repository phải để public thì mới dùng được Pages.
 
+## Tài khoản
+
+- Học viên: đăng ký ở `dang-ky.html`, đăng nhập ở `dang-nhap.html`, quên mật khẩu ở `quen-mat-khau.html`,
+  sau khi đăng nhập vào `tai-khoan.html`.
+- Giáo viên / admin: đăng nhập cùng trang, được chuyển vào `quan-ly/`.
+- Cấu hình email và link quay về: xem `supabase/README.md`, mục Đăng nhập, đăng ký và email.
+
+## Khu quản lý
+
+Giáo viên và admin đăng nhập tại `dang-nhap.html`, rồi vào `quan-ly/`: tổng quan, soạn bài học,
+đặt giá và mở bán, xem học viên và tiến độ, cấp khóa thủ công. Cần chạy migration `0003_quan_ly.sql`
+và tạo tài khoản admin (xem `supabase/README.md`).
+
 ## Backend
 
 Backend chạy trên Supabase. Cách cài đặt, phân quyền và luồng thanh toán: xem `supabase/README.md`.

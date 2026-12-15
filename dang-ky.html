@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký tài khoản — Học Đàn Hát</title>
+<meta name="description" content="Tạo tài khoản học viên Học Đàn Hát để học thanh nhạc qua video và theo dõi tiến độ.">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/quan-ly.css">
+</head>
+<body>
+<main class="auth-page">
+  <div class="auth-card">
+    <a class="ql-brand" href="index.html">
+      <img src="assets/img/logo.png" alt="Logo Học Đàn Hát" width="44" height="44">
+      <span class="ql-brand-text"><span class="ql-brand-name">Học Đàn Hát</span><span class="ql-brand-sub">Piano &amp; Thanh Nhạc</span></span>
+    </a>
+    <div>
+      <h1 class="auth-title">Tạo tài khoản học viên</h1>
+      <p class="muted" style="margin: 6px 0 0">Để mua khóa học, xem bài học thử và theo dõi tiến độ của bạn.</p>
+    </div>
+    <form class="auth-form" id="signup-form" novalidate>
+      <div class="field">
+        <label for="full_name">Họ và tên</label>
+        <input class="input" id="full_name" name="full_name" type="text" autocomplete="name" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="phone">Số điện thoại <span class="muted" style="font-weight: 400">(không bắt buộc)</span></label>
+        <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15">
+        <span class="hint">Để giáo viên liên hệ khi cần hỗ trợ việc học.</span>
+      </div>
+      <div class="field">
+        <label for="password">Mật khẩu</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint">
+        <span class="hint" id="password-hint">Ít nhất 8 ký tự.</span>
+      </div>
+      <div class="field">
+        <label for="password2">Nhập lại mật khẩu</label>
+        <input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required>
+      </div>
+      <p class="form-error" id="signup-error" role="alert" hidden></p>
+      <button class="btn btn-dark btn-block" type="submit" id="signup-submit">Tạo tài khoản</button>
+    </form>
+    <div class="auth-form" id="signup-done" hidden></div>
+    <div class="auth-links">
+      <span>Đã có tài khoản? <a class="link" href="dang-nhap.html">Đăng nhập</a></span>
+      <a class="link" href="index.html">← Về trang chủ</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/quan-ly.js"></script>
+<script src="assets/js/dang-ky.js"></script>
+</body>
+</html>

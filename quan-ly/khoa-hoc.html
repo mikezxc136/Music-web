@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Khóa học — Khu quản lý Học Đàn Hát</title>
+<link rel="icon" type="image/png" href="../assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/css/styles.css">
+<link rel="stylesheet" href="../assets/css/quan-ly.css">
+</head>
+<body>
+<a class="skip-link" href="#ql-content">Bỏ qua, tới nội dung chính</a>
+<div class="ql">
+  <!-- Menu bên: giống nhau ở mọi trang quản lý, chỉ đổi aria-current -->
+  <aside class="ql-side">
+    <a class="ql-brand" href="../index.html">
+      <img src="../assets/img/logo.png" alt="Logo Học Đàn Hát" width="44" height="44">
+      <span class="ql-brand-text"><span class="ql-brand-name">Học Đàn Hát</span><span class="ql-brand-sub">Khu quản lý</span></span>
+    </a>
+    <nav class="ql-nav" aria-label="Menu quản lý">
+      <a href="index.html">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+        Tổng quan
+      </a>
+      <a href="khoa-hoc.html" aria-current="page">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9l5 3-5 3z"></path></svg>
+        Khóa học
+      </a>
+      <a href="hoc-vien.html">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2 .8 3.5 2.8 3.5 5.8"></path></svg>
+        Học viên
+      </a>
+      <span class="ql-nav-soon">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
+        Đơn hàng <span class="tag tag-soft">Sắp có</span>
+      </span>
+    </nav>
+    <div class="ql-user">
+      <span class="avatar avatar-accent" id="ql-user-avatar" aria-hidden="true"></span>
+      <span class="ql-user-info"><span class="ql-user-name" id="ql-user-name">Đang tải…</span><span class="ql-user-role" id="ql-user-role"></span></span>
+      <button class="icon-btn" type="button" id="ql-logout" aria-label="Đăng xuất">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 16l-4-4 4-4M6 12h10"></path></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="ql-main" id="ql-content" tabindex="-1">
+    <div class="ql-wrap" id="ql-root"><p class="loading">Đang tải dữ liệu…</p></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/quan-ly.js"></script>
+<script src="../assets/js/ql-khoa-hoc.js"></script>
+</body>
+</html>

@@ -18,6 +18,13 @@
   --on-brown-2: #EBDDB8;
   --brown-line: #7A5530;
   --gold-icon: #F4C55C;
+  --ok-bg: #EAF1DC;      /* đã đăng, hoàn thành */
+  --ok-ink: #33501A;
+  --warn-bg: #FCE8D8;    /* cảnh báo, lâu chưa học */
+  --warn-ink: #8A3410;
+  --bar: #C98A1E;        /* thanh tiến độ */
+  --input-line: #E2CF9A; /* viền ô nhập */
+  --dash: #B8964A;       /* viền nét đứt: nháp, dữ liệu minh họa */
   --radius: 22px;
   --radius-lg: 28px;
   --container: 1200px;
@@ -96,6 +103,7 @@ section[id] { scroll-margin-top: 88px; }
 .main-nav { display: flex; flex-wrap: wrap; gap: 4px; }
 .main-nav a { padding: 12px 14px; font-weight: 500; font-size: 15px; border-radius: 999px; }
 .main-nav a:hover { background: var(--cream); }
+.main-nav .nav-login { display: none; }  /* chỉ hiện trong menu điện thoại */
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .nav-toggle {
   display: none; width: 46px; height: 46px; border-radius: 50%;
@@ -271,6 +279,7 @@ section[id] { scroll-margin-top: 88px; }
   }
   .main-nav.open { display: flex; }
   .main-nav a { padding: 13px 8px; border-radius: 10px; }
+  .main-nav .nav-login { display: block; font-weight: 700; }
   .header-actions .btn-outline { display: none; }
 }
 @media (max-width: 640px) {
