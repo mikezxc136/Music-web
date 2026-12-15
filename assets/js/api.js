@@ -20,6 +20,9 @@
     if (!isConfigured()) {
       throw new Error('Chưa cấu hình backend: điền supabaseUrl và supabaseAnonKey trong assets/js/config.js');
     }
+    if (/^sb_secret_/.test(cfg.supabaseAnonKey)) {
+      throw new Error('Sai khóa: config.js đang chứa secret key (sb_secret_). Chỉ dùng publishable key (sb_publishable_).');
+    }
     if (!client) client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     return client;
   }

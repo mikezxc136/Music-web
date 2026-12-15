@@ -30,6 +30,8 @@ python3 -m http.server 8080
 
    ```bash
    git init -b main
+   git config core.hooksPath .githooks   # bật kiểm tra bí mật trước mỗi commit
+   bash scripts/kiem-tra-bi-mat.sh       # phải báo sạch rồi mới commit
    git add .
    git commit -m "Trang chủ tĩnh Học Đàn Hát"
    git remote add origin https://github.com/<tài-khoản>/<tên-repo>.git

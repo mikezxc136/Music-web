@@ -5,9 +5,13 @@ Website bán khóa học thanh nhạc của thương hiệu **Học Đàn Hát �
 
 ## Trạng thái hiện tại
 
-**Giai đoạn 1–2.** Trang chủ tĩnh (`index.html`) đã xong. Backend Supabase đã có schema,
-phân quyền và lớp gọi API (`assets/js/api.js`), nhưng **chưa trang nào dùng tới**: chưa có trang
-đăng nhập, đăng ký, mua khóa hay xem video. Webhook thanh toán chưa viết.
+**Giai đoạn 1–2.** Trang chủ tĩnh (`index.html`) đã xong. Backend Supabase đã chạy migration `0001`
+và đã test kết nối từ trang GitHub Pages bằng publishable key (phân quyền đúng). Lớp gọi API
+(`assets/js/api.js`) có sẵn nhưng **chưa trang nào dùng tới**: chưa có trang đăng nhập, đăng ký,
+mua khóa hay xem video. Webhook thanh toán chưa viết.
+
+Khu quản lý giáo viên / admin (Tổng quan, Soạn bài học, Học viên và tiến độ) mới là mockup trên
+canvas thiết kế, **chờ chủ dự án duyệt**, chưa code.
 
 - Repo: https://github.com/mikezxc136/Music-web (nhánh `main`)
 - Hosting: GitHub Pages, kiểu "Deploy from a branch" (`main`, thư mục gốc). Push vào `main` là lên web.
@@ -20,6 +24,7 @@ phân quyền và lớp gọi API (`assets/js/api.js`), nhưng **chưa trang nà
 - Ba nhóm khóa học: **Khóa cơ bản**, **Khóa nâng cao**, **Học theo bài hát** (mua lẻ từng bài).
 - Hình thức học: video quay sẵn, mua một lần xem trọn đời.
 - Ba loại tài khoản: **học viên**, **giáo viên**, **admin**.
+- Giáo viên: **Thanh Vân**, dùng tài khoản admin. Liên hệ công khai trên web: 0985 506 205.
 - Thanh toán: chuyển khoản QR, tự động xác nhận (SePay hoặc payOS — chưa chọn).
 
 ## Cấu trúc
@@ -37,6 +42,8 @@ assets/img/              Logo, favicon. Ảnh bài hát đặt ở assets/img/so
 .env.example             Mẫu biến môi trường (được commit)
 .env                     Giá trị thật (KHÔNG commit, đã nằm trong .gitignore)
 .nojekyll                Bắt buộc giữ, để GitHub Pages phục vụ file nguyên trạng
+scripts/kiem-tra-bi-mat.sh  Quét bí mật trước khi commit / push (bắt buộc, xem mục Git)
+.githooks/pre-commit     Hook tự chạy script trên; bật bằng `git config core.hooksPath .githooks`
 ```
 
 ## Chạy và kiểm tra
@@ -60,8 +67,13 @@ menu điện thoại mở được, bộ lọc bài hát chạy, console không 
   `confirm_order_payment`, chỉ service role gọi được. Lưu tiến độ qua `save_lesson_progress`.
 - Đổi schema: viết file mới `supabase/migrations/000N_ten.sql`, kèm policy RLS cho bảng mới.
   Bảng mới không có RLS là lỗi nghiêm trọng. Chủ dự án tự chạy SQL trong Supabase SQL Editor.
-- Phiên Claude không kết nối được tới database (mạng bị chặn), nên không tự chạy migration được.
-  Có thể thử SQL trên Postgres cục bộ với schema `auth` giả lập trước khi giao.
+- Shell của Claude không kết nối được tới Supabase (mạng bị chặn), nên không tự chạy migration.
+  Chủ dự án chạy SQL trong SQL Editor. Thử SQL trên Postgres cục bộ với schema `auth` giả lập trước
+  khi giao. Để kiểm tra đọc dữ liệu và phân quyền, chạy `fetch` bằng publishable key trong trình duyệt
+  tích hợp, từ trang trên GitHub Pages. Chỉ đọc; không tạo tài khoản hay dữ liệu khi chưa được đồng ý.
+- Đã biết: giáo viên (không phải admin) chưa đọc được hồ sơ và tiến độ học viên của khóa mình, vì
+  `profiles` và `lesson_progress` chỉ cho chính chủ và admin đọc. Khi làm khu quản lý, thêm policy
+  giới hạn đúng học viên của khóa đó, chỉ lộ họ tên, không lộ số điện thoại.
 
 ## Thiết kế — đã được chủ dự án duyệt, giữ nguyên
 
@@ -121,6 +133,8 @@ thuộc tính này và trỏ `href` tới trang thật.
 ## Bảo mật — không được vi phạm
 
 - **Không commit `.env`**, không in giá trị trong `.env` ra log, không dán vào câu trả lời.
+- `assets/js/config.js` chỉ được chứa **publishable key** (`sb_publishable_…`, hoặc anon key kiểu cũ `eyJ…`).
+  **Secret key (`sb_secret_…`) chỉ nằm trong `.env`**; thấy nó trong file nào khác thì gỡ ra ngay và báo chủ dự án.
 - **Không đưa bí mật vào HTML/JS phía trình duyệt.** Mọi thứ trong repo này và trên GitHub Pages
   đều công khai. Mật khẩu database, service role key, khóa API thanh toán chỉ được dùng ở server.
 - Kiểm tra quyền (học viên / giáo viên / admin) phải thực hiện ở server hoặc bằng luật phân quyền
@@ -128,11 +142,32 @@ thuộc tính này và trỏ `href` tới trang thật.
 - Trạng thái "đã thanh toán" chỉ được ghi từ webhook đã xác thực chữ ký, không bao giờ từ trình duyệt.
 - Video trả phí phải phát qua link có ký và hết hạn, không để link file công khai.
 
-## Git
+## Git và kiểm tra trước khi push — bắt buộc
 
+Repo là **public**: thứ gì đã push coi như ai cũng đọc được, kể cả khi xóa ở commit sau
+(lịch sử git vẫn giữ lại).
+
+- Chỉ commit và push khi chủ dự án yêu cầu. Push vào `main` là lên web ngay.
 - Commit bằng tiếng Việt, ngắn gọn, nói rõ thay đổi gì. Ví dụ: `Thêm trang đăng nhập`.
-- Push vào `main` là lên web ngay, nên chỉ commit và push khi chủ dự án yêu cầu.
-- Trước khi commit, chạy `git status` để chắc chắn `.env` không nằm trong danh sách.
+- Sau khi clone, bật hook một lần: `git config core.hooksPath .githooks`. Hook chạy
+  `scripts/kiem-tra-bi-mat.sh` trước mỗi commit và chặn commit nếu phát hiện bí mật.
+
+Trước **mỗi** lần commit và push, làm đủ các bước sau:
+
+1. `bash scripts/kiem-tra-bi-mat.sh` phải báo sạch. Không tắt hook, không dùng `--no-verify`.
+   Script báo nhầm thì sửa nội dung cho hết khớp mẫu (ví dụ bỏ chuỗi kết nối mẫu), không nới script.
+2. Đọc `git status` và `git diff --cached --stat`, xem từng file sẽ đẩy lên. Không được có `.env`,
+   file sao lưu database, file xuất danh sách học viên hay đơn hàng (`.csv`, `.xlsx`).
+3. `assets/js/config.js` chỉ chứa `supabaseUrl` và publishable key (`sb_publishable_…`).
+4. Không đưa dữ liệu thật của học viên (họ tên, email, số điện thoại, đơn hàng, ảnh chụp khu quản lý
+   có dữ liệu thật) vào code, file SQL seed, tài liệu hay commit message. Dữ liệu minh họa dùng tên
+   giả và email `@example.com`.
+5. Không ghi đường dẫn máy cá nhân, email cá nhân hay thông tin tài khoản của chủ dự án vào repo.
+   Thông tin liên hệ đã công khai trên web (tên cô Thanh Vân, số 0985 506 205) thì được.
+6. Có gì đáng ngờ: dừng lại, không push, báo chủ dự án.
+
+Nếu lỡ push một bí mật: **đổi khóa ngay** trong Supabase (Project Settings → API Keys) hoặc dịch vụ
+tương ứng, rồi mới gỡ khỏi code. Chỉ xóa ở commit sau là không đủ.
 
 ## Lộ trình
 

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Chặn commit nếu phát hiện thông tin nhạy cảm.
+# Bật một lần sau khi clone:  git config core.hooksPath .githooks
+exec bash "$(git rev-parse --show-toplevel)/scripts/kiem-tra-bi-mat.sh"

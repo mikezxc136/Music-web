@@ -81,7 +81,7 @@ section[id] { scroll-margin-top: 88px; }
 /* ---------- Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(255, 251, 240, .94); backdrop-filter: blur(8px);
+  background: var(--ivory);
   border-bottom: 1px solid var(--line);
 }
 .header-inner {

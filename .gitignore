@@ -3,6 +3,18 @@
 .env.*
 !.env.example
 
+# Khóa, sao lưu database, dữ liệu xuất ra (danh sách học viên, đơn hàng)
+*.pem
+*.key
+*.p12
+*.dump
+*.backup
+*.bak
+backups/
+exports/
+supabase/.temp/
+supabase/.branches/
+
 # Hệ điều hành / editor
 .DS_Store
 Thumbs.db
