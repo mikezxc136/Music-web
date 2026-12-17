@@ -212,6 +212,12 @@ fieldset.plain legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-s
   display: flex; align-items: center; justify-content: center; color: var(--text-3);
 }
 .media-thumb.has { background: var(--accent); color: var(--brown); }
+.media-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.media-text { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.media-title { font-weight: 600; overflow-wrap: anywhere; }
+.media-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.video-progress { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.video-pct { font-size: 13.5px; font-weight: 600; }
 .order-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* ---------- Học viên ---------- */
@@ -276,6 +282,70 @@ fieldset.plain legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-s
 .acct-top .ql-brand { padding: 0; }
 .acct-main { padding-top: 32px; padding-bottom: 56px; }
 .auth-form[hidden] { display: none; }
+a.step-text { min-height: 44px; justify-content: center; color: inherit; }
+a.step-text:hover strong { text-decoration: underline; }
+.course-box .btn { align-self: flex-start; }
+
+/* ---------- Trang học (hoc.html) ---------- */
+.player { position: relative; aspect-ratio: 16 / 9; background: var(--player); border-radius: var(--radius); overflow: hidden; }
+.player video { display: block; width: 100%; height: 100%; background: var(--player); }
+.player-msg {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center; color: var(--on-brown); font-size: 15.5px; overflow-y: auto;
+}
+.player-msg strong { font-size: 18px; }
+/* Đang hiện thông báo (bài bị khóa, chưa có video…): khung cao theo nội dung để không bị cắt trên điện thoại. */
+.player.is-msg { aspect-ratio: auto; min-height: 240px; display: flex; }
+.player.is-msg .player-msg { position: static; flex: 1; overflow: visible; }
+.player-msg .ql-actions { justify-content: center; }
+.player-msg .btn-outline { color: var(--on-brown); border-color: var(--on-brown-2); }
+.player-msg .btn-outline:hover { background: rgba(255, 246, 218, .12); color: var(--on-brown); }
+.player-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14.5px; color: var(--text-2); }
+.player-note[hidden] { display: none; }
+.text-btn {
+  min-height: 44px; padding: 0 4px; border: 0; background: transparent; font: inherit; font-weight: 600;
+  color: var(--brown); text-decoration: underline; cursor: pointer;
+}
+.learn-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.learn-nav .next { margin-left: auto; }
+.learn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.learn-list li { display: flex; align-items: center; gap: 12px; padding: 2px 10px; border-radius: 14px; }
+.learn-list li.current { background: var(--cream); }
+.learn-link { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 0; color: inherit; }
+.learn-link:hover .learn-name { text-decoration: underline; }
+.learn-name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.learn-list li.current .learn-name { font-weight: 700; }
+.learn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.learn-meta svg { flex: none; }
+
+/* ---------- Hộp thoại: thêm học viên vào khóa (cấp tay) ---------- */
+dialog.modal {
+  width: min(580px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box;
+  padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--ivory); color: var(--brown); box-shadow: 0 24px 64px rgba(42, 22, 6, .28);
+}
+dialog.modal::backdrop { background: rgba(42, 22, 6, .45); }
+.modal-body { padding: 22px 24px 0; display: flex; flex-direction: column; gap: 18px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-head h2 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.3; }
+.modal-foot {
+  position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px;
+  margin: 0 -24px; padding: 14px 24px 18px; background: var(--ivory); border-top: 1px solid var(--line);
+}
+.gd-results { display: flex; flex-direction: column; gap: 8px; }
+.gd-results:empty { display: none; }
+.gd-pick, .gd-chosen {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--white); text-align: left; font: inherit; color: inherit;
+}
+.gd-pick { cursor: pointer; min-height: 56px; }
+.gd-pick:hover { border-color: var(--line-strong); background: var(--cream); }
+.gd-chosen { flex-wrap: wrap; border-color: var(--line-strong); }
+.radio-row { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.gd-warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink); }
+.gd-warn[hidden] { display: none; }
+.grant-info { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: var(--text-2); }
+.grant-note { font-style: italic; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
   .ql-side { border-right: 0; border-bottom: 1px solid var(--line-strong); gap: 16px; }
@@ -290,4 +360,6 @@ fieldset.plain legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-s
   .editor { padding: 20px 16px; }
   .lessons-panel { padding: 16px 8px 12px; }
   .detail { padding: 18px 16px; }
+  .modal-body { padding: 18px 16px 0; }
+  .modal-foot { margin: 0 -16px; padding: 12px 16px 16px; }
 }

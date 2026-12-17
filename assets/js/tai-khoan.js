@@ -56,24 +56,39 @@
       h('p', { class: 'muted', style: 'margin: 0', text: 'Bạn chưa có khóa học nào.' }),
       h('a', { class: 'btn btn-dark btn-sm', style: 'align-self: flex-start', href: 'index.html#co-ban', text: 'Xem các khóa học' }));
   } else {
-    coursesCard.appendChild(h('p', { class: 'notice notice-info', style: 'margin: 0', text: 'Trang xem video bài giảng đang được hoàn thiện. Khi mở, tiến độ học của bạn sẽ được ghi lại ở đây.' }));
     enrollments.forEach(function (e) {
       var c = e.courses;
       var lessons = (lessonsByCourse[c.id] || []).slice().sort(function (a, b) { return a.position - b.position; });
-      var doneN = lessons.filter(function (l) { var p = progByLesson[l.id]; return p && p.completed_at; }).length;
+      function stateOf(l) {
+        var p = progByLesson[l.id];
+        return p && p.completed_at ? 'done' : (p && p.position_seconds > 0 ? 'doing' : 'todo');
+      }
+      var doneN = lessons.filter(function (l) { return stateOf(l) === 'done'; }).length;
       var pct = lessons.length ? Math.round(doneN * 100 / lessons.length) : 0;
+
+      // Học tiếp: bài đang xem dở gần nhất, nếu không có thì bài đầu tiên chưa học xong.
+      var doing = lessons.filter(function (l) { return stateOf(l) === 'doing'; })
+        .sort(function (a, b) { return String(progByLesson[b.id].updated_at || '').localeCompare(String(progByLesson[a.id].updated_at || '')); })[0];
+      var target = doing || lessons.filter(function (l) { return stateOf(l) !== 'done'; })[0] || lessons[0];
+      var cta = null;
+      if (target) {
+        var n = lessons.indexOf(target) + 1;
+        var label = doneN === lessons.length ? 'Xem lại từ bài 1' : (doneN === 0 && !doing ? 'Bắt đầu học' : 'Học tiếp: Bài ' + n);
+        cta = h('a', { class: 'btn btn-dark btn-sm', href: 'hoc.html?bai=' + encodeURIComponent(target.id) }, ql.icon('play', 14), label);
+      }
+
       coursesCard.appendChild(h('div', { class: 'course-box' },
         ql.KIND[c.kind] && ql.KIND[c.kind] !== c.title ? h('span', { class: 'muted small', text: ql.KIND[c.kind] }) : null,
         h('div', { class: 'course-box-top' }, h('span', { text: c.title }), h('span', { text: lessons.length ? pct + '%' : '' })),
         ql.bar(pct, true),
         h('span', { class: 'muted small', text: lessons.length ? doneN + '/' + lessons.length + ' bài đã học' : 'Khóa đang được cập nhật bài học.' }),
+        cta,
         lessons.length ? h('ol', { class: 'step-list' }, lessons.map(function (l, i) {
-          var p = progByLesson[l.id];
-          var state = p && p.completed_at ? 'done' : (p && p.position_seconds > 0 ? 'doing' : 'todo');
+          var state = stateOf(l);
           return h('li', null,
             h('span', { class: 'step-dot' + (state === 'done' ? ' done' : state === 'doing' ? ' doing' : ''), 'aria-hidden': 'true' },
               state === 'done' ? ql.icon('check', 16) : (state === 'doing' ? ql.icon('play', 12) : null)),
-            h('span', { class: 'step-text' },
+            h('a', { class: 'step-text', href: 'hoc.html?bai=' + encodeURIComponent(l.id) },
               h('strong', { style: 'font-weight: 600', text: (i + 1) + ' · ' + l.title }),
               h('span', { class: state === 'done' ? 'ok' : null, text:
                 state === 'done' ? 'Đã học xong' : state === 'doing' ? 'Đang học' : (l.duration_seconds ? ql.fmtDuration(l.duration_seconds) : 'Chưa học') })));

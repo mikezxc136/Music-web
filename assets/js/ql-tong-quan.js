@@ -144,10 +144,10 @@
       })),
       { href: 'hoc-vien.html?tinh-trang=lau-chua-hoc', text: 'Xem tất cả →' });
   }
-  var noVideo = data.lessons.filter(function (l) { return l.is_published && !videoOf(l); });
+  var noVideo = data.lessons.filter(function (l) { var v = videoOf(l); return l.is_published && !(v && v.playback_id); });
   if (noVideo.length) {
     alertItem('video', true, noVideo.length + ' bài đã đăng chưa có video',
-      'Học viên thấy bài nhưng chưa xem được. Phần tải video lên sẽ có khi chọn xong nơi lưu video.',
+      'Học viên thấy bài nhưng chưa xem được. Mở bài trong mục Khóa học để tải video lên.',
       h('ul', { class: 'mini-list' }, noVideo.slice(0, 3).map(function (l) {
         var c = courseById[l.course_id];
         return h('li', null, h('span', { text: (c ? c.title + ' · ' : '') + l.title }));

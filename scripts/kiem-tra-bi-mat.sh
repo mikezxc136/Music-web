@@ -55,8 +55,9 @@ flag "Supabase secret key (sb_secret_…)"            'sb_secret_[A-Za-z0-9_-]{1
 flag "JWT: anon / service_role kiểu cũ hoặc token"   'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
 flag "Chuỗi kết nối database có mật khẩu"           'postgres(ql)?://[^:[:space:]/]+:[^@[:space:]]+@'
 flag "Khóa riêng (private key)"                      '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+flag "Khóa riêng mã hóa base64 (ví dụ Mux signing key)" 'LS0tLS1CRUdJTi[A-Za-z0-9+/]{20,}'
 flag "Token GitHub"                                  '(ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{20,}'
-flag "Biến bí mật đang có giá trị"                   "(DB_PASSWORD|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY|PAYMENT_API_KEY|PAYMENT_WEBHOOK_SECRET|SESSION_SECRET|VIDEO_API_KEY|DATABASE_URL|BANK_ACCOUNT_NUMBER)[[:space:]]*[=:][[:space:]]*[\"']?[^[:space:]\"'#]"
+flag "Biến bí mật đang có giá trị"                   "(DB_PASSWORD|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY|PAYMENT_API_KEY|PAYMENT_WEBHOOK_SECRET|SESSION_SECRET|VIDEO_API_KEY|DATABASE_URL|BANK_ACCOUNT_NUMBER|MUX_TOKEN_SECRET|MUX_SIGNING_KEY_PRIVATE|MUX_WEBHOOK_SECRET)[[:space:]]*[=:][[:space:]]*[\"']?[^[:space:]\"'#]"
 flag "Đường dẫn máy cá nhân"                         '/Users/[^/[:space:]]+/|C:\\Users\\'
 
 # 4. config.js chỉ được chứa publishable key

@@ -9,6 +9,11 @@
   // Trạng thái trang soạn bài
   var S = { course: null, lessons: [], enrollCount: 0, selectedId: null, tab: 'bai-hoc', dirty: false };
   var dragId = null, busy = false;
+  // Video (xem phần "Video bài giảng" bên dưới)
+  var uploads = {};   // bài đang gửi file từ trang này: { pct, loaded, total, abort }
+  var pollers = {};   // bài đang chờ Mux xử lý
+  var posters = {};   // ảnh bìa có token, theo bài
+  var VIDEO_EXT = /\.(mp4|mov|m4v|mkv|webm|avi|mts|m2ts|wmv|flv|3gp|mpe?g)$/i;
 
   var slug = ql.param('khoa');
   if (slug) await showCourse(slug);
@@ -17,6 +22,14 @@
   function videoOf(l) {
     var v = l.lesson_videos;
     return Array.isArray(v) ? (v[0] || null) : (v || null);
+  }
+  // Có video xem được (kể cả khi đang xử lý bản thay thế).
+  function hasVideo(l) {
+    var v = videoOf(l);
+    return Boolean(v && v.playback_id);
+  }
+  function lessonById(id) {
+    return S.lessons.filter(function (x) { return x.id === id; })[0] || null;
   }
   function sortLessons(list) {
     return list.slice().sort(function (a, b) { return a.position - b.position; });
@@ -109,6 +122,11 @@
     S.selectedId = S.lessons.length ? S.lessons[0].id : null;
     document.title = S.course.title + ' — Khu quản lý Học Đàn Hát';
     render();
+    // Video đang được Mux xử lý: theo dõi tới khi xong.
+    S.lessons.forEach(function (l) {
+      var st = videoState(l);
+      if (st === 'processing' || st === 'uploading') poll(l.id);
+    });
   }
 
   function render() {
@@ -207,7 +225,7 @@
       l.duration_seconds !== null && l.duration_seconds !== undefined ? h('span', { text: ql.fmtDuration(l.duration_seconds) }) : null,
       l.is_free_preview ? h('span', { class: 'tag tag-try', text: 'Học thử' }) : null,
       l.is_published ? h('span', { class: 'tag tag-ok', text: 'Đã đăng' }) : h('span', { class: 'tag tag-draft', text: 'Nháp' }),
-      videoOf(l) ? null : h('span', { class: 'tag tag-warn', text: 'Chưa có video' }));
+      videoTag(l));
 
     li.append(grip,
       h('span', { class: 'lesson-num' + (l.is_published ? '' : ' draft'), 'aria-hidden': 'true', text: String(i + 1) }),
@@ -291,7 +309,6 @@
         h('p', { class: 'empty', text: 'Bấm “Thêm bài học” để tạo bài đầu tiên. Bài mới ở trạng thái nháp, học viên chưa thấy cho tới khi bạn đăng.' }));
     }
     var idx = S.lessons.indexOf(l);
-    var video = videoOf(l);
 
     var title = h('input', { class: 'input', id: 'bh-ten', type: 'text', maxlength: '200', required: true, value: l.title });
     var summary = h('textarea', { class: 'textarea', id: 'bh-mo-ta', rows: '3', maxlength: '500' });
@@ -301,8 +318,9 @@
     var rDraft = h('input', { type: 'radio', name: 'bh-trang-thai', value: 'nhap', checked: !l.is_published });
     var rPub = h('input', { type: 'radio', name: 'bh-trang-thai', value: 'dang', checked: l.is_published });
     var pubWarn = h('p', { class: 'hint', style: 'margin: 0; color: var(--warn-ink)', text: 'Bài này chưa có video: học viên sẽ thấy bài trong danh sách nhưng chưa xem được.' });
-    function syncWarn() { pubWarn.hidden = !(rPub.checked && !video); }
+    function syncWarn() { pubWarn.hidden = !(rPub.checked && !hasVideo(l)); }
     syncWarn();
+    S.syncWarn = syncWarn;
 
     var saveBtn = h('button', { class: 'btn btn-dark btn-sm', type: 'submit', text: 'Lưu thay đổi' });
     var delLabel = h('span', { text: 'Xóa bài học' });
@@ -350,17 +368,7 @@
       h('div', { class: 'field' },
         h('label', { for: 'bh-thoi-luong', text: 'Thời lượng' }), dur,
         h('span', { class: 'hint', text: 'Phút:giây, ví dụ 12:40. Sẽ tự điền khi có video.' })),
-      h('div', { class: 'field' },
-        h('span', { class: 'field-label', text: 'Video bài giảng' }),
-        h('div', { class: 'media-box' },
-          h('div', { class: video ? 'media-thumb has' : 'media-thumb', 'aria-hidden': 'true' }, ql.icon(video ? 'play' : 'video', 22)),
-          h('div', { style: 'flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px' },
-            h('span', { style: 'font-weight: 600', text: video ? 'Đã gắn video' : 'Chưa có video' }),
-            h('span', { class: 'muted small', style: 'overflow-wrap: anywhere', text: video
-              ? video.provider + ' · ' + video.video_ref
-              : 'Nút tải video sẽ hoạt động khi chọn xong nơi lưu video (Bunny Stream hoặc Cloudflare Stream).' })),
-          h('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: true }, ql.icon('upload', 16), video ? 'Thay video' : 'Tải video lên')),
-        h('span', { class: 'hint', style: 'display: flex; align-items: center; gap: 6px' }, ql.icon('lock', 14), 'Video sẽ phát qua đường dẫn bảo mật, học viên không tải về được.')),
+      videoField(l),
       h('div', { class: 'field' },
         h('span', { class: 'field-label', text: 'Tài liệu đính kèm' }),
         h('p', { class: 'notice notice-info', style: 'margin: 0', text: 'Sắp có: đính kèm lời bài hát, sheet nhạc, nhạc đệm để học viên tải về luyện tập.' })),
@@ -405,6 +413,219 @@
       }
     });
     return form;
+  }
+
+  /* ---------- Video bài giảng (Mux) ----------
+     Trình duyệt gửi file thẳng lên Mux qua upload_url do Edge Function mux-upload cấp.
+     Mux xử lý xong thì báo về webhook (mux-webhook), trang này hỏi lại trạng thái mỗi 5 giây. */
+  window.addEventListener('beforeunload', function (ev) {
+    if (Object.keys(uploads).length) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+
+  // 'sending' | 'none' | 'uploading' | 'processing' | 'ready' | 'errored'
+  function videoState(l) {
+    if (uploads[l.id]) return 'sending';
+    var v = videoOf(l);
+    if (!v) return 'none';
+    return v.status || (v.playback_id ? 'ready' : 'none');
+  }
+
+  function videoTag(l) {
+    var st = videoState(l);
+    if (st === 'sending' || st === 'uploading' || st === 'processing') return h('span', { class: 'tag tag-soft', text: 'Đang xử lý video' });
+    if (st === 'errored') return h('span', { class: 'tag tag-warn', text: 'Video lỗi' });
+    return hasVideo(l) ? null : h('span', { class: 'tag tag-warn', text: 'Chưa có video' });
+  }
+
+  function setVideo(l, v) {
+    l.lesson_videos = v || null;
+    if (v && v.status === 'ready' && v.duration_seconds) l.duration_seconds = v.duration_seconds;
+  }
+
+  function fmtBytes(n) {
+    if (!n) return '0 MB';
+    if (n >= 1073741824) return (n / 1073741824).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' GB';
+    return Math.max(1, Math.round(n / 1048576)).toLocaleString('vi-VN') + ' MB';
+  }
+
+  // Vẽ lại ô video và dòng bài trong danh sách, không đụng tới các ô đang sửa dở.
+  function refreshVideo(id) {
+    var l = lessonById(id);
+    if (!l) return;
+    var box = document.querySelector('.video-field[data-id="' + CSS.escape(id) + '"]');
+    if (box) box.replaceWith(videoField(l));
+    var li = document.querySelector('.lesson-item[data-id="' + CSS.escape(id) + '"]');
+    if (li) li.replaceWith(lessonItem(l, S.lessons.indexOf(l)));
+    if (S.syncWarn && S.selectedId === id) S.syncWarn();
+  }
+
+  function videoField(l) {
+    var v = videoOf(l), st = videoState(l), up = uploads[l.id];
+    var oldStillUsed = v && v.playback_id && st !== 'ready';
+
+    var thumb = h('div', { class: 'media-thumb' + (hasVideo(l) ? ' has' : ''), 'aria-hidden': 'true' }, ql.icon(hasVideo(l) ? 'play' : 'video', 22));
+    var fileInput = h('input', { type: 'file', accept: 'video/*', hidden: true, tabindex: '-1' });
+    // Chọn file không tính là "đang sửa dở" form bài học.
+    fileInput.addEventListener('input', function (ev) { ev.stopPropagation(); });
+    fileInput.addEventListener('change', function (ev) {
+      ev.stopPropagation();
+      var f = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (f) startUpload(l, f);
+    });
+    function pickButton(label) {
+      return h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: function () { fileInput.click(); } }, ql.icon('upload', 16), label);
+    }
+
+    var title, sub, actions = [], progress = null;
+    if (st === 'sending') {
+      title = 'Đang tải lên: ' + (up.name || 'video');
+      sub = 'Đừng đóng trang này tới khi tải xong. Bạn vẫn sửa được các ô khác.';
+      var pctText = h('span', { class: 'video-pct', text: up.pct + '% · ' + fmtBytes(up.loaded) + ' / ' + fmtBytes(up.total) });
+      var barFill = h('span', { style: 'width: ' + up.pct + '%' });
+      var bar = h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Tiến độ tải video', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(up.pct) }, barFill);
+      up.ui = { text: pctText, fill: barFill, bar: bar };
+      progress = h('div', { class: 'video-progress' }, bar, pctText);
+      actions.push(h('button', { class: 'btn btn-outline btn-sm', type: 'button', text: 'Hủy tải lên', onclick: function () { if (up.abort) up.abort(); } }));
+    } else if (st === 'processing') {
+      title = 'Mux đang xử lý video';
+      sub = 'Thường mất 1–5 phút. Trang tự cập nhật khi xong, bạn có thể làm việc khác.';
+    } else if (st === 'uploading') {
+      title = 'Lượt tải lên trước chưa hoàn tất';
+      sub = 'Có thể trang đã bị đóng giữa chừng. Hãy tải lại video.';
+      actions.push(pickButton('Tải lại video'));
+    } else if (st === 'errored') {
+      title = 'Video bị lỗi';
+      sub = (v && v.error_message) || 'Mux không xử lý được file này.';
+      actions.push(pickButton('Tải video khác'));
+    } else if (st === 'ready') {
+      title = 'Video đã sẵn sàng' + (v.duration_seconds ? ' · ' + ql.fmtDuration(v.duration_seconds) : '');
+      sub = 'Học viên đã mua xem được khi bài ở trạng thái Đã đăng.';
+      actions.push(
+        h('a', { class: 'btn btn-outline btn-sm', href: '../hoc.html?bai=' + encodeURIComponent(l.id), target: '_blank', rel: 'noopener' }, ql.icon('play', 14), 'Xem thử'),
+        pickButton('Thay video'),
+        removeButton(l));
+      showPoster(l, v, thumb);
+    } else {
+      title = 'Chưa có video';
+      sub = 'Chọn file video trên máy (MP4, MOV…). File gửi thẳng lên Mux.';
+      actions.push(pickButton('Tải video lên'));
+    }
+    if (oldStillUsed) sub += ' Video cũ vẫn phát bình thường cho tới khi có bản mới.';
+
+    var box = h('div', { class: 'field video-field', 'data-id': l.id },
+      h('span', { class: 'field-label', text: 'Video bài giảng' }),
+      h('div', { class: 'media-box' },
+        thumb,
+        h('div', { class: 'media-text' },
+          h('span', { class: 'media-title', role: 'status', text: title }),
+          h('span', { class: 'muted small', style: 'overflow-wrap: anywhere', text: sub }),
+          progress),
+        actions.length ? h('div', { class: 'media-actions' }, actions) : null),
+      fileInput,
+      h('span', { class: 'hint', style: 'display: flex; align-items: center; gap: 6px' }, ql.icon('lock', 14), 'Video phát qua đường dẫn có hạn, chỉ người có quyền mới mở được.'));
+
+    if ((st === 'processing' || st === 'uploading') && !pollers[l.id]) poll(l.id);
+    return box;
+  }
+
+  function showPoster(l, v, thumb) {
+    function put(url) {
+      var img = h('img', { src: url, alt: '', loading: 'lazy' });
+      img.addEventListener('error', function () { thumb.replaceChildren(ql.icon('play', 22)); });
+      thumb.replaceChildren(img);
+    }
+    var cached = posters[l.id];
+    if (cached && cached.pid === v.playback_id) { put(cached.url); return; }
+    api.getPlayback(l.id).then(function (p) {
+      posters[l.id] = { pid: p.playback_id, url: p.poster_url };
+      if (document.contains(thumb)) put(p.poster_url);
+    }).catch(function () { /* giữ icon */ });
+  }
+
+  function removeButton(l) {
+    var label = h('span', { text: 'Gỡ video' });
+    var btn = h('button', { class: 'btn-danger-text', type: 'button' }, ql.icon('trash'), label);
+    var armed = false, timer;
+    btn.addEventListener('click', async function () {
+      if (!armed) {
+        armed = true;
+        btn.classList.add('confirm');
+        label.textContent = 'Bấm lần nữa để gỡ và xóa video trên Mux';
+        timer = setTimeout(function () { armed = false; btn.classList.remove('confirm'); label.textContent = 'Gỡ video'; }, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      btn.disabled = true;
+      try {
+        await api.admin.deleteVideo(l.id);
+        setVideo(l, null);
+        delete posters[l.id];
+        refreshVideo(l.id);
+        ql.toast('Đã gỡ video khỏi bài học');
+      } catch (e) {
+        ql.toast(ql.friendly(e), true);
+        btn.disabled = false;
+      }
+    });
+    return btn;
+  }
+
+  async function startUpload(l, file) {
+    if (uploads[l.id]) return;
+    if (!(/^video\//.test(file.type) || VIDEO_EXT.test(file.name))) {
+      ql.toast('File này không phải video. Hãy chọn file MP4, MOV, MKV…', true);
+      return;
+    }
+    var up = uploads[l.id] = { pct: 0, loaded: 0, total: file.size, abort: null, name: file.name };
+    refreshVideo(l.id);
+    try {
+      var r = await api.admin.createVideoUpload(l.id);
+      var task = api.admin.uploadVideoFile(r.upload_url, file, function (loaded, total) {
+        up.loaded = loaded;
+        up.total = total;
+        up.pct = total ? Math.min(100, Math.floor(loaded * 100 / total)) : 0;
+        if (up.ui && document.contains(up.ui.bar)) {
+          up.ui.fill.style.width = up.pct + '%';
+          up.ui.bar.setAttribute('aria-valuenow', String(up.pct));
+          up.ui.text.textContent = up.pct + '% · ' + fmtBytes(loaded) + ' / ' + fmtBytes(total);
+        }
+      });
+      up.abort = task.abort;
+      await task.done;
+      delete uploads[l.id];
+      setVideo(l, Object.assign({}, videoOf(l) || {}, { provider: 'mux', status: 'processing', error_message: null }));
+      refreshVideo(l.id);
+      ql.toast('Đã tải lên xong. Mux đang xử lý video…');
+      poll(l.id);
+    } catch (e) {
+      delete uploads[l.id];
+      try { setVideo(l, await api.admin.getLessonVideo(l.id)); } catch (_) { /* giữ trạng thái cũ */ }
+      refreshVideo(l.id);
+      ql.toast(ql.friendly(e), e.code !== 'ABORTED');
+    }
+  }
+
+  function poll(id) {
+    if (pollers[id]) return;
+    var started = Date.now();
+    function stop() { clearInterval(pollers[id]); delete pollers[id]; }
+    pollers[id] = setInterval(async function () {
+      var l = lessonById(id);
+      if (!l || uploads[id] || Date.now() - started > 30 * 60000) { stop(); return; }
+      var v;
+      try { v = await api.admin.getLessonVideo(id); } catch (_) { return; /* thử lại lần sau */ }
+      var before = videoState(l);
+      setVideo(l, v);
+      var after = videoState(l);
+      if (after === 'processing' || after === 'uploading') return;
+      stop();
+      if (after === before) return;
+      if (after === 'ready') ql.toast('Video bài “' + l.title + '” đã sẵn sàng');
+      if (after === 'errored') ql.toast('Video bài “' + l.title + '” bị lỗi, hãy tải lại.', true);
+      // Không có ô nào đang sửa dở thì vẽ lại cả trang để cập nhật thời lượng.
+      if (!S.dirty && S.tab === 'bai-hoc') render(); else refreshVideo(id);
+    }, 5000);
   }
 
   /* ---------- Thông tin và giá (chỉ admin) ---------- */

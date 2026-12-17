@@ -10,13 +10,19 @@ và đã test kết nối từ trang GitHub Pages bằng publishable key (phân 
 
 **Khu quản lý bản 1 đã code** (theo mockup trên canvas thiết kế): `dang-nhap.html` và thư mục
 `quan-ly/` gồm Tổng quan, Khóa học (soạn bài: thêm / sửa / xóa / đổi thứ tự / nháp / học thử;
-thông tin và giá; tạo khóa), Học viên (tiến độ từng bài, lọc, cấp khóa thủ công). Cần migration `0003`.
-Chưa có: tải video, tài liệu đính kèm, trang đơn hàng, quyền xem học viên cho giáo viên không phải admin.
+thông tin và giá; tạo khóa), Học viên (tiến độ từng bài, lọc, thêm học viên vào khóa bằng tay, thu hồi).
+Cần migration `0003`; cấp khóa tay có ghi nhận cần `0005`.
+Chưa có: tài liệu đính kèm, trang đơn hàng, quyền xem học viên cho giáo viên không phải admin.
 
 **Phía học viên:** đăng ký (`dang-ky.html`), đăng nhập dùng chung (`dang-nhap.html`), quên mật khẩu
 (`quen-mat-khau.html`), trang tài khoản (`tai-khoan.html`: khóa của tôi, tiến độ, sửa thông tin, đổi
-mật khẩu). Chưa có: mua khóa, xem video. Trang chủ vẫn dùng nội dung soạn sẵn (`data.js`), chưa lấy
-từ database. Webhook thanh toán chưa viết.
+mật khẩu, nút Học tiếp), trang học `hoc.html?bai=<id>` (xem video, danh sách bài, tự lưu tiến độ).
+Chưa có: mua khóa. Trang chủ vẫn dùng nội dung soạn sẵn (`data.js`), chưa lấy từ database. Webhook
+thanh toán chưa viết.
+
+**Video (Mux) đã code, chờ chủ dự án cài đặt:** chạy migration `0004`, tạo khóa Mux, chạy
+`scripts/trien-khai-video.sh` (xem `supabase/README.md`, mục Video bài giảng). Trước khi cài xong,
+nút tải video báo "Máy chủ chưa có chức năng mux-upload".
 
 - Repo: https://github.com/mikezxc136/Music-web (nhánh `main`)
 - Hosting: GitHub Pages, kiểu "Deploy from a branch" (`main`, thư mục gốc). Push vào `main` là lên web.
@@ -47,21 +53,26 @@ assets/js/quan-ly.js     Dùng chung khu quản lý: window.HDH.ql (h() dựng p
                          đăng nhập, friendly() đổi lỗi sang tiếng Việt, enrollmentStats() tính tiến độ)
 assets/js/ql-*.js        Script từng trang quản lý: ql-tong-quan, ql-khoa-hoc, ql-hoc-vien
 assets/js/dang-nhap.js   Đăng nhập dùng chung: admin / giáo viên → quan-ly/, học viên → tai-khoan.html.
-                         Tham số ?next= chỉ nhận đường dẫn quan-ly/… (chặn chuyển hướng ra ngoài)
+                         ?next= chỉ nhận quan-ly/… (cho staff), tai-khoan.html, hoc.html?bai=<uuid>
 assets/js/dang-ky.js, quen-mat-khau.js, tai-khoan.js   Script của các trang tương ứng
 dang-nhap.html           Đăng nhập (mọi vai trò)
 dang-ky.html             Đăng ký: luôn tạo tài khoản học viên. Không có trang đăng ký admin (cố ý)
 quen-mat-khau.html       Bước 1 gửi link qua email; bước 2 (mở từ link, #type=recovery) đặt mật khẩu mới
 tai-khoan.html           Trang của học viên sau khi đăng nhập
+hoc.html                 Trang học ?bai=<mã bài>: video (hls.js khi trình duyệt cần), danh sách bài, lưu tiến độ
+assets/js/hoc.js         Script trang học. Quyền xem do Edge Function mux-playback quyết định
 quan-ly/                 index.html (Tổng quan), khoa-hoc.html (?khoa=slug), hoc-vien.html (?khoa=, ?tinh-trang=)
-tests/                   Test giao diện khu quản lý bằng dữ liệu giả (xem mục Chạy và kiểm tra)
+tests/                   Test bằng dữ liệu giả, không cần mạng (xem mục Chạy và kiểm tra)
 supabase/migrations/     SQL schema + phân quyền. File đã chạy thì không sửa, thêm file mới
+supabase/functions/      Edge Functions (Deno, TypeScript): mux-upload, mux-playback, mux-webhook;
+                         _shared/http.ts (CORS, kết nối Supabase, gọi Mux), _shared/mux.js (ký token, chữ ký webhook)
 supabase/README.md       Cách cài backend, bảng phân quyền, luồng thanh toán
 assets/img/              Logo, favicon. Ảnh bài hát đặt ở assets/img/songs/
 .env.example             Mẫu biến môi trường (được commit)
 .env                     Giá trị thật (KHÔNG commit, đã nằm trong .gitignore)
 .nojekyll                Bắt buộc giữ, để GitHub Pages phục vụ file nguyên trạng
 scripts/kiem-tra-bi-mat.sh  Quét bí mật trước khi commit / push (bắt buộc, xem mục Git)
+scripts/trien-khai-video.sh Chủ dự án chạy trên máy: nạp khóa Mux từ .env vào Edge Function Secrets + deploy
 .githooks/pre-commit     Hook tự chạy script trên; bật bằng `git config core.hooksPath .githooks`
 ```
 
@@ -84,6 +95,17 @@ python3 tests/kiem-tra-quan-ly.py     # cần: pip install playwright && python 
 Script thay `api.js` bằng `tests/fake-api.js` (dữ liệu giả, email `@example.com`), chạy ở 1440px và
 390px, chụp ảnh vào `tests/anh/`. Sửa khu quản lý thì chạy lại; thêm chức năng thì thêm hàm giả vào
 `fake-api.js` (cùng tên, cùng kiểu trả về với `api.js`) và thêm bước kiểm tra.
+
+Phần video:
+
+```bash
+python3 tests/kiem-tra-video.py      # ô tải video + trang học; cần ffmpeg và npm (tạo luồng HLS mẫu, lấy hls.js)
+node tests/kiem-tra-mux.mjs          # ký token RS256 và chữ ký webhook (supabase/functions/_shared/mux.js)
+deno run -A tests/kiem-tra-edge.ts   # 3 Edge Function với Supabase + Mux giả lập
+deno check supabase/functions/*/index.ts
+```
+
+Không có Deno thì chạy qua npm: `npx -y deno ...`. Sửa Edge Function thì chạy lại hai lệnh deno.
 
 ## Backend (Supabase)
 
@@ -112,6 +134,27 @@ Script thay `api.js` bằng `tests/fake-api.js` (dữ liệu giả, email `@exam
   khi mở cho học viên thật phải cấu hình SMTP riêng (xem `supabase/README.md`).
 - Khu quản lý chỉ ẩn / hiện nút theo vai trò (`guard()` trong `quan-ly.js`). Quyền thật là RLS:
   đừng bao giờ dựa vào việc ẩn nút để chặn thao tác.
+- **Edge Functions** (`supabase/functions/`) là nơi duy nhất được dùng khóa bí mật. Deploy với
+  `--no-verify-jwt` (dự án dùng publishable key kiểu mới); mỗi hàm tự kiểm tra người gọi: lấy JWT
+  từ header, gọi RPC bằng quyền của chính người đó (`clientAs(jwt)`), chỉ dùng `adminClient()` sau khi
+  đã kiểm tra quyền. Từ trình duyệt gọi qua `invoke()` trong `api.js`; hàm trả lỗi `{ error, code }`
+  bằng tiếng Việt, `friendly()` hiện nguyên văn (cờ `err.vi`). Origin được phép nằm trong secret
+  `ALLOWED_ORIGINS`; đổi tên miền thì phải cập nhật.
+- **Video (migration `0004`):** `lesson_videos` có `status` (`uploading` → `processing` → `ready` /
+  `errored`), `upload_id`, `asset_id`, `playback_id`, `duration_seconds`. Chỉ `mux-webhook` (đã kiểm
+  chữ ký) ghi `ready` và `playback_id`. Thay video: bản cũ vẫn phát tới khi bản mới `ready`, rồi webhook
+  xóa asset cũ trên Mux. RPC `can_edit_lesson` (giáo viên của khóa + admin) dùng cho tải / gỡ video;
+  `can_view_lesson` quyết định ai xem được (khách gọi được, để xem bài học thử).
+- **Cấp khóa tay (migration `0005`):** phương án dự phòng khi học viên trả tiền ngoài hệ thống (chuyển
+  khoản rồi xác nhận qua Zalo, tiền mặt, tặng). Chỉ qua RPC `admin_grant_course` / `admin_revoke_course`
+  (chỉ admin); không còn policy insert / delete thẳng vào `enrollments`, và đã bỏ policy cho admin sửa
+  `orders`. `enrollments` có `granted_by`, `grant_method` ('chuyen_khoan' | 'tien_mat' | 'mien_phi' |
+  'khac'), `grant_amount_vnd`, `grant_note`; nhật ký ở `enrollment_events`. Cấp tay không bao giờ ghi
+  đơn là `paid`; đơn đang chờ của học viên cho khóa đó chuyển `cancelled`. Giao diện: hộp "Thêm học viên
+  vào khóa" trong `ql-hoc-vien.js` (thẻ `<dialog>` gốc). Học viên chưa có tài khoản thì gửi link
+  `dang-ky.html?email=…` (trang đăng ký điền sẵn email); admin không tạo tài khoản hộ.
+- Không có `playback_id` = bài chưa có video (kể cả khi đang xử lý). Giao diện dùng điều kiện này cho
+  nhãn "Chưa có video" và cảnh báo ở Tổng quan.
 - Đã biết: giáo viên (không phải admin) chưa đọc được hồ sơ và tiến độ học viên của khóa mình, vì
   `profiles` và `lesson_progress` chỉ cho chính chủ và admin đọc. Trang Học viên hiện chỉ dành cho
   admin. Khi bổ sung, thêm policy giới hạn đúng học viên của khóa đó và chỉ lộ họ tên (dùng view),
@@ -145,6 +188,12 @@ nếu không được yêu cầu.
 - Responsive bằng flex-wrap và grid. Hai điểm ngắt: 900px và 640px.
 - JavaScript thuần trong IIFE, không framework, không thư viện ngoài. Tạo phần tử bằng
   `createElement` + `textContent`, **không dùng `innerHTML`** với dữ liệu.
+  Ngoại lệ duy nhất: **hls.js** trên trang học, vì Chrome / Firefox máy tính cần nó để phát HLS. Chỉ
+  nạp khi cần (Safari / iPhone phát sẵn), từ jsDelivr, **khóa phiên bản và mã băm SRI** (`HLS_SRC`,
+  `HLS_SRI` trong `hoc.js`). Nâng phiên bản thì tính lại SRI từ file trong gói npm; test
+  `kiem-tra-video.py` tự kiểm tra mã băm khớp.
+- Edge Functions viết TypeScript cho Deno (`npm:` import). Phần thuần mã hóa để ở `.js` dùng Web Crypto,
+  để chạy được cả bằng Node khi test.
 - Trang mới: copy phần `<head>`, header và footer từ `index.html` để giữ đồng nhất. Khi sửa header
   hoặc footer thì sửa ở mọi trang.
 - Đường dẫn file luôn **tương đối** (`assets/...`, không có `/` ở đầu), vì trang chạy dưới
@@ -182,7 +231,10 @@ thuộc tính này và trỏ `href` tới trang thật.
 - Kiểm tra quyền (học viên / giáo viên / admin) phải thực hiện ở server hoặc bằng luật phân quyền
   của database. Ẩn nút ở giao diện không phải là phân quyền.
 - Trạng thái "đã thanh toán" chỉ được ghi từ webhook đã xác thực chữ ký, không bao giờ từ trình duyệt.
-- Video trả phí phải phát qua link có ký và hết hạn, không để link file công khai.
+- Video trả phí phải phát qua link có ký và hết hạn, không để link file công khai. Video tạo với
+  `playback_policies: ['signed']`; token do `mux-playback` ký, hạn tối thiểu 6 giờ.
+- Khóa Mux (`MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_PRIVATE`, `MUX_WEBHOOK_SECRET`) chỉ nằm trong Supabase
+  Edge Function Secrets và `.env` trên máy chủ dự án. Không yêu cầu chủ dự án dán khóa vào chat.
 
 ## Git và kiểm tra trước khi push — bắt buộc
 
@@ -213,20 +265,25 @@ tương ứng, rồi mới gỡ khỏi code. Chỉ xóa ở commit sau là khôn
 
 ## Lộ trình
 
-1. **Web tĩnh (đang làm):** trang chủ ✔, đăng nhập ✔, khu quản lý bản 1 ✔. Tiếp theo: trang chi
-   tiết từng khóa, đăng ký, trang xem video, khu học viên (giao diện trước). Bổ sung hình ảnh thật
+1. **Web tĩnh (đang làm):** trang chủ ✔, đăng nhập ✔, đăng ký ✔, khu quản lý bản 1 ✔, tài khoản
+   học viên ✔, trang học ✔. Tiếp theo: trang chi tiết từng khóa, trang mua khóa. Bổ sung hình ảnh thật
    và chỉnh lại header, footer theo yêu cầu chủ dự án.
 2. **Backend:** schema + phân quyền ✔, kết nối ✔, khu quản lý dùng thật ✔. Tiếp theo: trang chủ
    lấy khóa học và bài hát từ database thay cho `data.js`; trang đơn hàng cho admin.
 3. **Thanh toán QR:** tạo mã QR theo đơn, webhook xác nhận, tự mở khóa học.
-4. **Video:** nơi lưu có chống tải lậu, ghi nhớ tiến độ học.
+4. **Video:** Mux (phát có ký) + Edge Functions + trang học + lưu tiến độ ✔ (đã code, đã test với
+   dữ liệu giả). Tiếp theo: chủ dự án cài đặt Mux và deploy, thử với video thật; tài liệu đính kèm.
 5. **Production:** tên miền riêng, hosting chính thức, sao lưu, theo dõi lỗi.
 
 ## Việc còn mở — hỏi chủ dự án, đừng tự quyết
 
 - Nhà cung cấp QR: SePay hay payOS.
-- Nơi lưu video: Bunny Stream, Cloudflare Stream hay dịch vụ khác.
+- Nơi lưu video: **đã chọn Mux** cho mọi bài (kể cả bài học thử). Phương án nhúng Google Drive cho
+  bài học thử đã bàn nhưng không dùng; đổi thì hỏi chủ dự án.
 - Hosting production và tên miền.
+- Cấp khóa tay: có cho giáo viên (không phải admin) cấp khóa của mình không; có cho admin tạo tài khoản
+  hộ học viên (cần Edge Function dùng secret key, và cách gửi mật khẩu tạm) không. Hiện: chỉ admin cấp,
+  học viên tự đăng ký.
 - Khi nào chuyển sang framework có build. Hiện giữ HTML thuần cho tới khi backend được chốt;
   không tự ý thêm framework, bundler hay thư viện.
 

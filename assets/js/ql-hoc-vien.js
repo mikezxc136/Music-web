@@ -24,9 +24,9 @@
   async function load() {
     var r = await Promise.all([
       api.admin.listCourses(), api.admin.listLessons(), api.admin.listEnrollments(),
-      api.admin.listProgress(), api.admin.listProfiles()
+      api.admin.listProgress(), api.admin.listProfiles(), api.admin.listOrders('pending')
     ]);
-    D = { courses: r[0], lessons: r[1], enrollments: r[2], progress: r[3], profiles: r[4] };
+    D = { courses: r[0], lessons: r[1], enrollments: r[2], progress: r[3], profiles: r[4], pending: r[5] };
     rows = ql.enrollmentStats(D).map(function (x) {
       x.key = x.userId + '|' + x.courseId;
       x.status = x.finished ? 'hoan-thanh' : (x.inactive ? 'lau-chua-hoc' : 'dang-hoc');
@@ -73,7 +73,10 @@
   var head = h('header', { class: 'ql-head' },
     h('div', { class: 'ql-head-text' },
       h('h1', { class: 'ql-title', text: 'Học viên' }),
-      h('p', { class: 'ql-sub', text: students + ' tài khoản. Chọn một người để xem tiến độ, cấp khóa hoặc đổi vai trò.' })));
+      h('p', { class: 'ql-sub', text: students + ' tài khoản. Chọn một người để xem tiến độ, thêm vào khóa hoặc đổi vai trò.' })),
+    h('div', { class: 'ql-actions' },
+      h('button', { class: 'btn btn-dark btn-sm', type: 'button', id: 'hv-them', onclick: function () { openGrant(null); } },
+        ql.icon('user-plus', 18), 'Thêm học viên vào khóa')));
 
   var search = h('input', { class: 'input', id: 'hv-tim', type: 'search', placeholder: 'Tên, email hoặc số điện thoại', autocomplete: 'off' });
   search.addEventListener('input', function () { F.q = search.value.trim(); update(); });
@@ -187,44 +190,289 @@
         h('div', { class: 'course-box-top' }, h('span', { text: r.course.title }), h('span', { text: r.total ? r.pct + '%' : '—' })),
         ql.bar(r.pct, true),
         h('span', { class: 'muted small', text: (r.total ? r.done + '/' + r.total + ' bài · ' : '') + 'ghi danh ' + ql.timeAgo(r.enrolledAt).toLowerCase() }),
-        isSel ? null : h('button', { class: 'btn btn-outline btn-sm', type: 'button', style: 'align-self: flex-start', text: 'Xem tiến độ khóa này', onclick: function () { F.sel = r.key; update(); } })));
+        grantInfo(r),
+        h('div', { class: 'order-row' },
+          isSel ? null : h('button', { class: 'btn btn-outline btn-sm', type: 'button', text: 'Xem tiến độ khóa này', onclick: function () { F.sel = r.key; update(); } }),
+          r.enrollment && !r.enrollment.order_id ? revokeButton(r) : null)));
       if (isSel) sec.appendChild(steps(r));
     });
 
     if (x.userId !== ctx.user.id) sec.appendChild(roleForm(x));
 
     var owned = mine.map(function (r) { return r.courseId; });
-    var avail = D.courses.filter(function (c) { return owned.indexOf(c.id) < 0; });
-    if (avail.length) {
-      var pick = h('select', { class: 'select', id: 'hv-cap-khoa' }, avail.map(function (c) {
-        return h('option', { value: c.id, text: c.title + (c.status !== 'published' ? ' (' + ql.STATUS[c.status].label.toLowerCase() + ')' : '') });
-      }));
-      var btn = h('button', { class: 'btn btn-outline btn-sm', type: 'submit' }, ql.icon('plus', 16), 'Cấp khóa');
-      var form = h('form', { class: 'field', style: 'padding-top: 16px; border-top: 1px solid var(--line-soft)' },
-        h('label', { for: 'hv-cap-khoa', text: 'Cấp khóa học thủ công' }),
-        h('span', { class: 'hint', text: 'Dùng khi học viên đã chuyển khoản nhưng hệ thống chưa tự mở khóa. Không tạo đơn hàng.' }),
-        h('div', { class: 'order-row' }, h('div', { style: 'flex: 1 1 180px' }, pick), btn));
-      form.addEventListener('submit', async function (ev) {
-        ev.preventDefault();
-        btn.disabled = true;
-        var courseId = pick.value;
-        try {
-          await api.admin.grantCourse(x.userId, courseId);
-          await load();
-          // Hiện lại người vừa được cấp khóa, kể cả khi đang lọc "Chưa có khóa".
-          F.status = 'tat-ca';
-          if (F.course && F.course !== courseId) F.course = '';
-          F.sel = x.userId + '|' + courseId;
-          update();
-          ql.toast('Đã cấp khóa học');
-        } catch (e) {
-          ql.toast(ql.friendly(e), true);
-          btn.disabled = false;
-        }
-      });
-      sec.appendChild(form);
+    if (D.courses.some(function (c) { return owned.indexOf(c.id) < 0; })) {
+      sec.appendChild(h('div', { class: 'field', style: 'padding-top: 16px; border-top: 1px solid var(--line-soft)' },
+        h('span', { class: 'field-label', text: 'Thêm vào khóa học' }),
+        h('span', { class: 'hint', text: 'Dùng khi học viên đã trả tiền ngoài hệ thống, ví dụ chuyển khoản rồi xác nhận với bạn qua Zalo.' }),
+        h('button', { class: 'btn btn-outline btn-sm', type: 'button', style: 'align-self: flex-start', onclick: function () { openGrant(x.userId); } },
+          ql.icon('plus', 16), 'Thêm vào khóa học')));
     }
     return sec;
+  }
+
+  /* ---------- Cấp khóa tay: thông tin và thu hồi ---------- */
+  function profileName(id) {
+    var p = D.profiles.filter(function (x) { return x.id === id; })[0];
+    return p ? ql.displayName(p) : '';
+  }
+  function grantInfo(r) {
+    var e = r.enrollment || {};
+    if (e.order_id) return h('span', { class: 'grant-info', text: 'Mua qua thanh toán tự động' });
+    var parts = ['Cấp tay'];
+    if (e.grant_method) parts.push(ql.GRANT_METHOD[e.grant_method] || e.grant_method);
+    if (typeof e.grant_amount_vnd === 'number' && e.grant_method !== 'mien_phi') parts.push(ql.fmtVnd(e.grant_amount_vnd));
+    var by = e.granted_by ? profileName(e.granted_by) : '';
+    if (by) parts.push('bởi ' + by);
+    return h('div', { class: 'grant-info' },
+      h('span', { text: parts.join(' · ') }),
+      e.grant_note ? h('span', { class: 'grant-note', text: e.grant_note }) : null);
+  }
+  function revokeButton(r) {
+    var label = h('span', { text: 'Thu hồi khóa' });
+    var btn = h('button', { class: 'btn-danger-text', type: 'button' }, ql.icon('trash'), label);
+    var armed = false, timer;
+    btn.addEventListener('click', async function () {
+      if (!armed) {
+        armed = true;
+        btn.classList.add('confirm');
+        label.textContent = 'Bấm lần nữa để thu hồi ' + r.course.title;
+        timer = setTimeout(function () { armed = false; btn.classList.remove('confirm'); label.textContent = 'Thu hồi khóa'; }, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      btn.disabled = true;
+      try {
+        await api.admin.revokeCourse(r.userId, r.courseId, 'Thu hồi trong khu quản lý');
+        await load();
+        F.sel = null;
+        F.status = 'tat-ca';
+        update();
+        ql.toast('Đã thu hồi ' + r.course.title + ' của ' + ql.displayName(r.profile));
+      } catch (e) {
+        ql.toast(ql.friendly(e), true);
+        btn.disabled = false;
+      }
+    });
+    return btn;
+  }
+
+  /* ---------- Hộp "Thêm học viên vào khóa" ----------
+     Học viên trả tiền ngoài hệ thống (chuyển khoản rồi báo qua Zalo, tiền mặt…): admin tìm tài khoản,
+     chọn khóa, ghi hình thức và số tiền. Database ghi lại ai cấp (RPC admin_grant_course).
+     Học viên chưa có tài khoản: gửi họ link đăng ký, đăng ký xong thì tìm lại. */
+  function digits(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    return d.indexOf('84') === 0 && d.length >= 11 ? '0' + d.slice(2) : d;
+  }
+  function coursesOf(uid) {
+    return rows.filter(function (r) { return r.userId === uid && r.courseId; }).map(function (r) { return r.courseId; });
+  }
+  function findProfiles(q) {
+    q = q.trim();
+    if (q.length < 2) return [];
+    var fq = fold(q), dq = digits(q);
+    return D.profiles.filter(function (p) {
+      if (dq.length >= 4 && digits(p.phone).indexOf(dq) >= 0) return true;
+      return fold([ql.displayName(p), p.email].join(' ')).indexOf(fq) >= 0;
+    }).slice(0, 6);
+  }
+
+  function openGrant(presetUserId) {
+    var opener = document.activeElement;
+    var st = { userId: presetUserId || null, amountTouched: false };
+    var old = document.getElementById('hv-gd');
+    if (old) old.remove();
+
+    var dlg = h('dialog', { class: 'modal', id: 'hv-gd', 'aria-labelledby': 'gd-tieu-de' });
+    var errBox = h('p', { class: 'form-error', role: 'alert', hidden: true });
+    function showErr(msg, field) { errBox.textContent = msg; errBox.hidden = false; if (field) field.focus(); }
+
+    // --- Học viên ---
+    var whoBox = h('div', { class: 'field' });
+    var q = h('input', { class: 'input', id: 'gd-tim', type: 'text', enterkeyhint: 'search', autocomplete: 'off', placeholder: 'Email, số điện thoại hoặc tên' });
+    var countEl = h('span', { class: 'hint', 'aria-live': 'polite' });
+    var results = h('div', { class: 'gd-results' });
+    q.addEventListener('input', renderResults);
+    q.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ev.preventDefault(); });
+
+    function signupLink() {
+      var url = new URL('../dang-ky.html', location.href);
+      var v = q.value.trim();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) url.searchParams.set('email', v);
+      return url.href;
+    }
+    function renderResults() {
+      var v = q.value.trim();
+      var found = findProfiles(v);
+      results.replaceChildren();
+      if (v.length < 2) { countEl.textContent = 'Gõ ít nhất 2 ký tự để tìm.'; return; }
+      countEl.textContent = found.length ? found.length + ' tài khoản khớp' : 'Không tìm thấy tài khoản nào';
+      found.forEach(function (p) {
+        var n = coursesOf(p.id).length;
+        results.appendChild(h('button', { class: 'gd-pick', type: 'button', onclick: function () { st.userId = p.id; renderWho(); } },
+          h('span', { class: 'avatar', 'aria-hidden': 'true', text: ql.initials(ql.displayName(p)) }),
+          h('span', { class: 'who-text' },
+            h('span', { class: 'who-name', text: ql.displayName(p) }),
+            h('span', { class: 'who-sub', text: [p.email, p.phone].filter(Boolean).join(' · ') || 'Chưa có email' }),
+            h('span', { class: 'who-sub', text: n ? 'Đang có ' + n + ' khóa' : 'Chưa có khóa nào' }))));
+      });
+      if (!found.length) {
+        var linkInput = h('input', { class: 'input', id: 'gd-link', type: 'text', readonly: true, value: signupLink(), 'aria-label': 'Link đăng ký' });
+        var copyBtn = h('button', { class: 'btn btn-outline btn-sm', type: 'button' }, ql.icon('copy', 16), 'Sao chép link');
+        copyBtn.addEventListener('click', async function () {
+          linkInput.value = signupLink();
+          try { await navigator.clipboard.writeText(linkInput.value); ql.toast('Đã sao chép link đăng ký. Dán vào Zalo gửi học viên.'); }
+          catch (_) { linkInput.focus(); linkInput.select(); ql.toast('Chưa sao chép tự động được. Link đã được chọn, bấm Ctrl/⌘ + C.'); }
+        });
+        var reloadBtn = h('button', { class: 'btn btn-outline btn-sm', type: 'button', text: 'Học viên đăng ký xong, tìm lại' });
+        reloadBtn.addEventListener('click', async function () {
+          reloadBtn.disabled = true;
+          try { await load(); update(); renderResults(); } catch (e) { ql.toast(ql.friendly(e), true); }
+          reloadBtn.disabled = false;
+        });
+        results.appendChild(h('div', { class: 'notice notice-info' },
+          h('strong', { text: 'Người này chưa có tài khoản.' }),
+          h('span', { text: 'Gửi họ link đăng ký qua Zalo. Họ tạo tài khoản xong (khoảng 1 phút) thì bấm tìm lại.' }),
+          linkInput,
+          h('div', { class: 'order-row' }, copyBtn, reloadBtn)));
+      }
+    }
+    function renderWho() {
+      errBox.hidden = true;
+      if (st.userId) {
+        var p = D.profiles.filter(function (x) { return x.id === st.userId; })[0] || {};
+        whoBox.replaceChildren(
+          h('span', { class: 'field-label', text: 'Học viên' }),
+          h('div', { class: 'gd-chosen' },
+            h('span', { class: 'avatar avatar-accent', 'aria-hidden': 'true', text: ql.initials(ql.displayName(p)) }),
+            h('span', { class: 'who-text', style: 'flex: 1' },
+              h('span', { class: 'who-name', text: ql.displayName(p) }),
+              h('span', { class: 'who-sub', text: [p.email, p.phone].filter(Boolean).join(' · ') })),
+            h('button', { class: 'btn btn-outline btn-sm', type: 'button', text: 'Đổi người', onclick: function () { st.userId = null; renderWho(); q.focus(); } })));
+      } else {
+        whoBox.replaceChildren(
+          h('label', { for: 'gd-tim', text: 'Tìm học viên' }),
+          q, countEl, results);
+        renderResults();
+      }
+      renderCourses();
+    }
+
+    // --- Khóa học ---
+    var courseSel = h('select', { class: 'select', id: 'gd-khoa' });
+    var pendingNote = h('p', { class: 'hint gd-warn', hidden: true });
+    function renderCourses() {
+      var owned = st.userId ? coursesOf(st.userId) : [];
+      var avail = D.courses.filter(function (c) { return owned.indexOf(c.id) < 0; });
+      var keep = courseSel.value;
+      courseSel.replaceChildren.apply(courseSel, [h('option', { value: '', text: st.userId ? (avail.length ? 'Chọn khóa học' : 'Học viên đã có tất cả các khóa') : 'Chọn học viên trước' })]
+        .concat(avail.map(function (c) {
+          return h('option', { value: c.id, text: c.title + (typeof c.price_vnd === 'number' ? ' · ' + ql.fmtVnd(c.price_vnd) : '') + (c.status !== 'published' ? ' (' + ql.STATUS[c.status].label.toLowerCase() + ')' : '') });
+        })));
+      courseSel.disabled = !st.userId || !avail.length;
+      if (avail.some(function (c) { return c.id === keep; })) courseSel.value = keep;
+      else if (avail.length === 1 && st.userId) courseSel.value = avail[0].id;
+      onCourse();
+    }
+    function onCourse() {
+      var c = D.courses.filter(function (x) { return x.id === courseSel.value; })[0];
+      if (c && !st.amountTouched && method() !== 'mien_phi') amount.value = typeof c.price_vnd === 'number' ? String(c.price_vnd) : '';
+      syncAmount();
+      var o = c && st.userId && (D.pending || []).filter(function (x) { return x.user_id === st.userId && x.course_id === c.id; })[0];
+      pendingNote.hidden = !o;
+      pendingNote.textContent = o ? 'Học viên đang có đơn chờ thanh toán ' + o.code + ' cho khóa này. Cấp khóa sẽ hủy đơn đó để họ không chuyển khoản thêm lần nữa.' : '';
+    }
+    courseSel.addEventListener('change', onCourse);
+
+    // --- Thanh toán ---
+    var METHODS = ['chuyen_khoan', 'tien_mat', 'mien_phi', 'khac'];
+    var radios = METHODS.map(function (m, i) {
+      return h('input', { type: 'radio', name: 'gd-hinh-thuc', value: m, checked: i === 0 });
+    });
+    function method() { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? r.value : 'khac'; }
+    var amount = h('input', { class: 'input', id: 'gd-tien', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Ví dụ 990000' });
+    var amountHint = h('span', { class: 'hint', id: 'gd-tien-goi-y' });
+    amount.setAttribute('aria-describedby', 'gd-tien-goi-y');
+    amount.addEventListener('input', function () { st.amountTouched = true; syncAmount(); });
+    function syncAmount() {
+      var free = method() === 'mien_phi';
+      amount.disabled = free;
+      if (free) amount.value = '0';
+      var n = parseInt(amount.value.replace(/\D/g, ''), 10);
+      amountHint.textContent = free ? 'Tặng khóa: ghi nhận 0 đ.' : (isNaN(n) ? 'Để trống nếu không muốn ghi số tiền.' : 'Ghi nhận ' + n.toLocaleString('vi-VN') + ' đ.');
+    }
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (r.value !== 'mien_phi' && amount.value === '0' && !st.amountTouched) { amount.value = ''; onCourse(); return; }
+        syncAmount();
+      });
+    });
+    var note = h('textarea', { class: 'textarea', id: 'gd-ghi-chu', maxlength: '500', rows: '3', placeholder: 'Ví dụ: Chuyển khoản Vietcombank 17/12, đã xác nhận qua Zalo' });
+
+    var submitBtn = h('button', { class: 'btn btn-dark btn-sm', type: 'submit', text: 'Cấp khóa' });
+    function close() { dlg.close(); }
+    var form = h('form', { class: 'modal-body', novalidate: true },
+      h('div', { class: 'modal-head' },
+        h('h2', { id: 'gd-tieu-de', text: 'Thêm học viên vào khóa' }),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Đóng', onclick: close }, ql.icon('x', 20))),
+      h('p', { class: 'hint', style: 'margin: -8px 0 0; font-size: 14px', text: 'Dùng khi học viên đã trả tiền ngoài hệ thống, ví dụ chuyển khoản rồi xác nhận với bạn qua Zalo. Hệ thống ghi lại người cấp, hình thức và số tiền.' }),
+      whoBox,
+      h('div', { class: 'field' }, h('label', { for: 'gd-khoa', text: 'Khóa học' }), courseSel, pendingNote),
+      h('fieldset', { class: 'plain' },
+        h('legend', { text: 'Hình thức thanh toán' }),
+        h('div', { class: 'radio-row' }, radios.map(function (r) {
+          return h('label', { class: 'radio' }, r, h('span', { text: ql.GRANT_METHOD[r.value] }));
+        }))),
+      h('div', { class: 'field' }, h('label', { for: 'gd-tien', text: 'Số tiền đã nhận (đ)' }), amount, amountHint),
+      h('div', { class: 'field' }, h('label', { for: 'gd-ghi-chu', text: 'Ghi chú' }), note,
+        h('span', { class: 'hint', text: 'Chỉ quản trị viên thấy. Không ghi số tài khoản hay mật khẩu vào đây.' })),
+      errBox,
+      h('div', { class: 'modal-foot' },
+        h('button', { class: 'btn btn-outline btn-sm', type: 'button', text: 'Hủy', onclick: close }),
+        submitBtn));
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      errBox.hidden = true;
+      if (!st.userId) { showErr('Chọn học viên trước.', q); return; }
+      var courseId = courseSel.value;
+      if (!courseId) { showErr('Chọn khóa học.', courseSel); return; }
+      var m = method();
+      var raw = amount.value.replace(/\D/g, '');
+      var amt = m === 'mien_phi' ? 0 : (raw ? parseInt(raw, 10) : null);
+      if (amt !== null && amt > 1000000000) { showErr('Số tiền quá lớn, kiểm tra lại.', amount); return; }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang cấp…';
+      try {
+        await api.admin.grantCourse(st.userId, courseId, m, amt, note.value.trim());
+        var c = D.courses.filter(function (x) { return x.id === courseId; })[0];
+        var who = profileName(st.userId);
+        var uid = st.userId;
+        close();
+        await load();
+        F.status = 'tat-ca';
+        F.q = '';
+        search.value = '';
+        if (F.course && F.course !== courseId) F.course = '';
+        F.sel = uid + '|' + courseId;
+        update();
+        ql.toast('Đã thêm ' + who + ' vào ' + (c ? c.title : 'khóa học'));
+      } catch (e) {
+        showErr(ql.friendly(e));
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Cấp khóa';
+      }
+    });
+
+    dlg.appendChild(form);
+    dlg.addEventListener('close', function () {
+      dlg.remove();
+      if (opener && document.contains(opener)) opener.focus();
+    });
+    document.body.appendChild(dlg);
+    renderWho();
+    dlg.showModal();
+    (st.userId ? courseSel : q).focus();
   }
 
   // Đổi vai trò: bấm hai lần để xác nhận. Không cho tự đổi vai trò của chính mình.

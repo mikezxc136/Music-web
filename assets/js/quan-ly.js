@@ -44,7 +44,12 @@
     video: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9l5 3-5 3z',
     file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',
     grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
-    play: 'M8 5l12 7-12 7z'
+    play: 'M8 5l12 7-12 7z',
+    left: 'M15 6l-6 6 6 6',
+    right: 'M9 6l6 6-6 6',
+    x: 'M6 6l12 12M18 6L6 18',
+    'user-plus': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M19 8v6M16 11h6',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1'
   };
   function icon(name, size) {
     var NS = 'http://www.w3.org/2000/svg';
@@ -72,6 +77,8 @@
     archived: { label: 'Ngừng bán', cls: 'tag tag-soft' }
   };
   var ROLE = { admin: 'Quản trị', teacher: 'Giáo viên', student: 'Học viên' };
+  // Hình thức khi admin cấp khóa tay (khớp CHECK trong migration 0005).
+  var GRANT_METHOD = { chuyen_khoan: 'Chuyển khoản', tien_mat: 'Tiền mặt', mien_phi: 'Miễn phí / tặng', khac: 'Khác' };
 
   function statusTag(status) {
     var s = STATUS[status] || STATUS.draft;
@@ -133,14 +140,16 @@
   function param(name) { return new URLSearchParams(location.search).get(name); }
 
   /* ---------- Lỗi dễ hiểu ---------- */
-  var MIGRATION_MSG = 'Database chưa có bản cập nhật cho khu quản lý. Hãy chạy file ' +
-    'supabase/migrations/0003_quan_ly.sql trong Supabase → SQL Editor, rồi tải lại trang.';
+  var MIGRATION_MSG = 'Database chưa có bản cập nhật mới nhất. Hãy chạy các file còn thiếu trong ' +
+    'supabase/migrations (theo thứ tự số) ở Supabase → SQL Editor, rồi tải lại trang.';
   function friendly(e) {
     var code = (e && e.code) || '';
     var msg = String((e && e.message) || e || '');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+    if (e && e.vi) return msg;  // Lỗi từ Edge Function / tải video: đã là câu tiếng Việt
     if (code === 'NO_ROWS' || code === 'P0001') return msg;
     if (code === '42703' || code === 'PGRST204' || code === 'PGRST202' || code === 'PGRST200' ||
-        /is_published|reorder_lessons|column profiles\.email|profiles\.email/.test(msg)) return MIGRATION_MSG;
+        /is_published|reorder_lessons|column profiles\.email|profiles\.email|grant_method|admin_grant_course|admin_revoke_course/.test(msg)) return MIGRATION_MSG;
     if (code === '42501' || /permission denied|row-level security/i.test(msg)) return 'Bạn không có quyền thực hiện thao tác này.';
     if (code === '23514' && /published_needs_price/.test(msg)) return 'Chưa mở bán được: khóa học cần có giá trước.';
     if (code === '23514' && /slug/.test(msg)) return 'Đường dẫn khóa học chỉ gồm chữ thường không dấu, số và dấu gạch ngang.';
@@ -260,6 +269,7 @@
         course: courseById[e.course_id] || null,
         profile: profileById[e.user_id] || null,
         enrolledAt: e.created_at,
+        enrollment: e,
         done: done, total: total,
         pct: total ? Math.round(done * 100 / total) : 0,
         last: last, current: current, steps: steps,
@@ -276,7 +286,7 @@
 
   window.HDH.ql = {
     h: h, icon: icon, bar: bar, statusTag: statusTag,
-    KIND: KIND, STATUS: STATUS, ROLE: ROLE,
+    KIND: KIND, STATUS: STATUS, ROLE: ROLE, GRANT_METHOD: GRANT_METHOD,
     fmtVnd: fmtVnd, fmtDuration: fmtDuration, parseDuration: parseDuration,
     timeAgo: timeAgo, daysSince: daysSince, displayName: displayName, initials: initials,
     slugify: slugify, param: param,

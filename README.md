@@ -55,8 +55,17 @@ Lưu ý: với tài khoản GitHub miễn phí, repository phải để public t
 ## Khu quản lý
 
 Giáo viên và admin đăng nhập tại `dang-nhap.html`, rồi vào `quan-ly/`: tổng quan, soạn bài học,
-đặt giá và mở bán, xem học viên và tiến độ, cấp khóa thủ công. Cần chạy migration `0003_quan_ly.sql`
-và tạo tài khoản admin (xem `supabase/README.md`).
+đặt giá và mở bán, xem học viên và tiến độ, thêm học viên vào khóa bằng tay (khi họ đã chuyển khoản
+và xác nhận qua Zalo). Cần chạy các migration `0003`–`0005` và tạo tài khoản admin (xem
+`supabase/README.md`).
+
+## Video bài giảng (Mux)
+
+- Giáo viên / admin tải video trong `quan-ly/khoa-hoc.html` (chọn bài → Tải video lên). File đi thẳng
+  từ trình duyệt lên Mux, không qua GitHub hay Supabase.
+- Học viên xem ở `hoc.html?bai=<mã bài>` (mở từ trang tài khoản). Link video có hạn, chỉ cấp cho người
+  có quyền; tiến độ tự lưu. Bài học thử xem được không cần đăng nhập.
+- Cài đặt (tài khoản Mux, khóa, webhook, deploy): xem `supabase/README.md`, mục Video bài giảng.
 
 ## Backend
 
@@ -72,6 +81,6 @@ Tìm các chỗ trong ngoặc vuông để thay bằng nội dung thật:
 
 ## Chưa có trong giai đoạn này
 
-Các nút Đăng nhập, Đăng ký, Đăng ký khóa học, Học bài này và Bài học thử hiện chỉ báo
-"tính năng sắp ra mắt". Backend đã có schema và phân quyền, nhưng các trang đăng nhập, mua khóa
-và xem video chưa được dựng. Webhook thanh toán QR chờ chọn nhà cung cấp.
+Các nút Đăng ký khóa học, Học bài này và Bài học thử trên trang chủ hiện chỉ báo "tính năng sắp
+ra mắt". Chưa có trang mua khóa; webhook thanh toán QR chờ chọn nhà cung cấp. Học viên chỉ có khóa
+khi admin cấp thủ công (Khu quản lý → Học viên → Thêm học viên vào khóa).

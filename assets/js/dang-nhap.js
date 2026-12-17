@@ -15,12 +15,13 @@
   // Chỉ chuyển tới trang của chính website (chặn chuyển hướng ra ngoài).
   var next = new URLSearchParams(location.search).get('next') || '';
   var nextIsAdmin = /^quan-ly\/[a-z0-9-]+\.html(\?[a-z0-9=&%._-]*)?$/i.test(next);
+  var nextIsLearn = /^(hoc\.html\?bai=[0-9a-f-]{36}|tai-khoan\.html)$/i.test(next);
 
   async function route() {
     var profile = await api.getMyProfile();
     var staff = profile && (profile.role === 'admin' || profile.role === 'teacher');
-    if (staff) location.replace(nextIsAdmin ? next : 'quan-ly/index.html');
-    else location.replace('tai-khoan.html');
+    if (staff) location.replace(nextIsAdmin || nextIsLearn ? next : 'quan-ly/index.html');
+    else location.replace(nextIsLearn ? next : 'tai-khoan.html');
   }
 
   if (!api.isConfigured()) {

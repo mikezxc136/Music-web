@@ -15,6 +15,10 @@
   }
   function absolute(path) { return new URL(path, location.href).href; }
 
+  // Link giáo viên gửi qua Zalo có thể kèm sẵn email: dang-ky.html?email=...
+  var preEmail = ql.param('email');
+  if (preEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(preEmail)) form.elements.email.value = preEmail.slice(0, 254);
+
   if (!api.isConfigured()) {
     showError('Chưa cấu hình backend: kiểm tra assets/js/config.js.');
     submit.disabled = true;
