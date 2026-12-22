@@ -17,11 +17,33 @@
     });
   }
 
+  /* ----- Bài học thử: có mã bài trong data.js thì mở trang học, chưa có thì báo "sắp ra mắt" ----- */
+  document.querySelectorAll('[data-trial]').forEach(function (a) {
+    if (window.HDH_TRIAL_LESSON) a.href = 'hoc.html?bai=' + encodeURIComponent(window.HDH_TRIAL_LESSON);
+    else a.setAttribute('data-soon', 'Bài học thử');
+  });
+
+  /* ----- Nội dung khóa học: hai tab ----- */
+  var outlineTabs = document.querySelectorAll('#outline-tabs button');
+  function showOutline(id) {
+    outlineTabs.forEach(function (b) {
+      var on = b.getAttribute('aria-controls') === id;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  outlineTabs.forEach(function (b) {
+    b.addEventListener('click', function () { showOutline(b.getAttribute('aria-controls')); });
+  });
+  document.querySelectorAll('[data-outline]').forEach(function (a) {
+    a.addEventListener('click', function () { showOutline(a.getAttribute('data-outline')); });
+  });
+
   /* ----- Danh sách bài hát + bộ lọc thể loại ----- */
   var songs = window.HDH_SONGS || [];
   var genres = window.HDH_GENRES || [];
   var grid = document.getElementById('song-grid');
-  var chips = document.getElementById('song-chips');
+  var tabs = document.getElementById('song-tabs');
   var current = 'all';
 
   function el(tag, cls, text) {
@@ -38,31 +60,28 @@
   function songCard(s) {
     var card = el('article', 'song-card');
 
-    var cover = el('div', 'song-cover');
-    if (s.cover) {
-      var img = document.createElement('img');
-      img.src = s.cover;
-      img.alt = 'Ảnh bìa ' + s.title;
-      img.loading = 'lazy';
-      cover.appendChild(img);
-    } else {
-      cover.textContent = '[ẢNH BÌA BÀI HÁT]';
-    }
+    var img = el('img', 'song-cover');
+    img.src = s.cover || 'assets/img/bia/dia-than.svg';
+    img.alt = '';
+    img.width = 300;
+    img.height = 220;
+    img.loading = 'lazy';
 
-    var info = el('div', 'song-info');
-    info.appendChild(el('h3', 'song-title', s.title));
-    info.appendChild(el('span', 'song-meta', s.artist + ' · ' + s.level));
+    var body = el('div', 'song-body');
+    body.appendChild(el('h3', 'h3', s.title));
+    body.appendChild(el('span', 'small-note', s.artist + ' · ' + s.level));
 
     var foot = el('div', 'song-foot');
     foot.appendChild(el('span', 'song-price', formatPrice(s.price)));
-    var buy = el('a', 'btn btn-accent btn-sm', 'Học bài này');
+    var buy = el('a', 'btn btn-soft btn-sm', 'Học bài này');
     buy.href = '#';
+    buy.setAttribute('aria-label', 'Học bài ' + s.title);
     buy.setAttribute('data-soon', 'Đăng ký mua bài hát');
     foot.appendChild(buy);
+    body.appendChild(foot);
 
-    card.appendChild(cover);
-    card.appendChild(info);
-    card.appendChild(foot);
+    card.appendChild(img);
+    card.appendChild(body);
     return card;
   }
 
@@ -77,23 +96,22 @@
     list.forEach(function (s) { grid.appendChild(songCard(s)); });
   }
 
-  function renderChips() {
-    if (!chips) return;
+  function renderTabs() {
+    if (!tabs) return;
     genres.forEach(function (g) {
-      var b = el('button', 'chip', g.label);
+      var b = el('button', '', g.label);
       b.type = 'button';
       b.setAttribute('aria-pressed', g.id === current ? 'true' : 'false');
       b.addEventListener('click', function () {
         current = g.id;
-        chips.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
-        b.setAttribute('aria-pressed', 'true');
+        tabs.querySelectorAll('button').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
         renderSongs();
       });
-      chips.appendChild(b);
+      tabs.appendChild(b);
     });
   }
 
-  renderChips();
+  renderTabs();
   renderSongs();
 
   /* ----- Các nút chưa nối chức năng (đăng nhập, đăng ký, thanh toán) ----- */

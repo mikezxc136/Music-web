@@ -65,7 +65,7 @@
         h('div', { class: 'row-line-name' }, h('h2', { style: 'margin: 0; font-size: 18px', text: c.title }), ql.statusTag(c.status)),
         h('span', { class: 'muted small', text: pub + ' bài đã đăng · ' + (ls.length - pub) + ' nháp · ' + n + ' học viên' }),
         h('span', { class: 'small', style: 'font-weight: 600', text: ql.fmtVnd(c.price_vnd) }),
-        h('a', { class: 'btn btn-dark btn-sm', style: 'align-self: flex-start', href: '?khoa=' + encodeURIComponent(c.slug), text: 'Soạn bài' })));
+        h('a', { class: 'btn btn-outline btn-sm', style: 'align-self: flex-start', href: '?khoa=' + encodeURIComponent(c.slug), text: 'Soạn bài' })));
     });
 
     var parts = [head];
@@ -81,7 +81,7 @@
     var title = h('input', { class: 'input', id: 'kh-moi-ten', type: 'text', maxlength: '120', required: true, placeholder: 'Ví dụ: Luyện thanh buổi sáng' });
     var kind = h('select', { class: 'select', id: 'kh-moi-loai' },
       ['basic', 'advanced', 'song'].map(function (k) { return h('option', { value: k, text: ql.KIND[k] }); }));
-    var btn = h('button', { class: 'btn btn-dark btn-sm', type: 'submit' }, ql.icon('plus'), 'Tạo khóa nháp');
+    var btn = h('button', { class: 'btn btn-accent btn-sm', type: 'submit' }, ql.icon('plus'), 'Tạo khóa nháp');
     var form = h('form', { class: 'card', style: 'display: flex; flex-direction: column; gap: 16px', novalidate: true },
       h('div', null,
         h('h2', { class: 'card-title', text: 'Thêm khóa học' }),
@@ -141,7 +141,7 @@
         h('p', { class: 'ql-sub', text: S.lessons.length + ' bài học' + (drafts ? ' (' + drafts + ' nháp)' : '') +
           ' · ' + S.enrollCount + ' học viên · ' + ql.fmtVnd(c.price_vnd) })),
       h('div', { class: 'ql-actions' },
-        h('button', { class: 'btn btn-dark btn-sm', type: 'button', onclick: addLesson }, ql.icon('plus'), 'Thêm bài học')));
+        h('button', { class: 'btn btn-accent btn-sm', type: 'button', onclick: addLesson }, ql.icon('plus'), 'Thêm bài học')));
 
     var tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Mục của khóa học' },
       tabButton('bai-hoc', 'Bài học'),
@@ -317,12 +317,12 @@
     var free = h('input', { type: 'checkbox', id: 'bh-hoc-thu', checked: l.is_free_preview });
     var rDraft = h('input', { type: 'radio', name: 'bh-trang-thai', value: 'nhap', checked: !l.is_published });
     var rPub = h('input', { type: 'radio', name: 'bh-trang-thai', value: 'dang', checked: l.is_published });
-    var pubWarn = h('p', { class: 'hint', style: 'margin: 0; color: var(--warn-ink)', text: 'Bài này chưa có video: học viên sẽ thấy bài trong danh sách nhưng chưa xem được.' });
+    var pubWarn = h('p', { class: 'hint', style: 'margin: 0; color: var(--warn)', text: 'Bài này chưa có video: học viên sẽ thấy bài trong danh sách nhưng chưa xem được.' });
     function syncWarn() { pubWarn.hidden = !(rPub.checked && !hasVideo(l)); }
     syncWarn();
     S.syncWarn = syncWarn;
 
-    var saveBtn = h('button', { class: 'btn btn-dark btn-sm', type: 'submit', text: 'Lưu thay đổi' });
+    var saveBtn = h('button', { class: 'btn btn-accent btn-sm', type: 'submit', text: 'Lưu thay đổi' });
     var delLabel = h('span', { text: 'Xóa bài học' });
     var del = h('button', { class: 'btn-danger-text', type: 'button' }, ql.icon('trash'), delLabel);
     var armed = false, armTimer;
@@ -665,7 +665,7 @@
         h('div', { class: 'field' }, h('label', { for: 'kh-do-kho', text: 'Độ khó' }), level));
     }
 
-    var saveBtn = h('button', { class: 'btn btn-dark btn-sm', type: 'submit', text: 'Lưu thông tin' });
+    var saveBtn = h('button', { class: 'btn btn-accent btn-sm', type: 'submit', text: 'Lưu thông tin' });
     var form = h('form', { class: 'card editor', role: 'tabpanel', style: 'flex: none', novalidate: true },
       h('div', null,
         h('span', { class: 'muted small', text: ql.KIND[c.kind] || '' }),

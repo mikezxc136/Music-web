@@ -45,7 +45,7 @@
   if (profile.role === 'admin' || profile.role === 'teacher') {
     parts.push(h('div', { class: 'notice notice-info' },
       h('span', { text: 'Bạn đang dùng tài khoản ' + (ql.ROLE[profile.role] || '').toLowerCase() + '.' }),
-      h('a', { class: 'btn btn-dark btn-sm', style: 'align-self: flex-start', href: 'quan-ly/index.html', text: 'Vào khu quản lý' })));
+      h('a', { class: 'btn btn-accent btn-sm', style: 'align-self: flex-start', href: 'quan-ly/index.html', text: 'Vào khu quản lý' })));
   }
 
   /* ---------- Khóa học của tôi ---------- */
@@ -54,9 +54,9 @@
   if (!enrollments.length) {
     coursesCard.append(
       h('p', { class: 'muted', style: 'margin: 0', text: 'Bạn chưa có khóa học nào.' }),
-      h('a', { class: 'btn btn-dark btn-sm', style: 'align-self: flex-start', href: 'index.html#co-ban', text: 'Xem các khóa học' }));
+      h('a', { class: 'btn btn-accent btn-sm', style: 'align-self: flex-start', href: 'index.html#co-ban', text: 'Xem các khóa học' }));
   } else {
-    enrollments.forEach(function (e) {
+    enrollments.forEach(function (e, idx) {
       var c = e.courses;
       var lessons = (lessonsByCourse[c.id] || []).slice().sort(function (a, b) { return a.position - b.position; });
       function stateOf(l) {
@@ -74,7 +74,7 @@
       if (target) {
         var n = lessons.indexOf(target) + 1;
         var label = doneN === lessons.length ? 'Xem lại từ bài 1' : (doneN === 0 && !doing ? 'Bắt đầu học' : 'Học tiếp: Bài ' + n);
-        cta = h('a', { class: 'btn btn-dark btn-sm', href: 'hoc.html?bai=' + encodeURIComponent(target.id) }, ql.icon('play', 14), label);
+        cta = h('a', { class: 'btn btn-sm ' + (idx === 0 ? 'btn-accent' : 'btn-outline'), href: 'hoc.html?bai=' + encodeURIComponent(target.id) }, ql.icon('play', 14), label);
       }
 
       coursesCard.appendChild(h('div', { class: 'course-box' },
@@ -99,7 +99,7 @@
   /* ---------- Thông tin cá nhân ---------- */
   var nameInput = h('input', { class: 'input', id: 'tk-ten', type: 'text', autocomplete: 'name', maxlength: '100', value: profile.full_name || '' });
   var phoneInput = h('input', { class: 'input', id: 'tk-sdt', type: 'tel', autocomplete: 'tel', maxlength: '15', value: profile.phone || '' });
-  var saveInfo = h('button', { class: 'btn btn-dark btn-sm', type: 'submit', text: 'Lưu thông tin' });
+  var saveInfo = h('button', { class: 'btn btn-accent btn-sm', type: 'submit', text: 'Lưu thông tin' });
   var infoForm = h('form', { class: 'card', 'aria-labelledby': 'tk-info', novalidate: true, style: 'display: flex; flex-direction: column; gap: 16px' },
     h('h2', { class: 'card-title', id: 'tk-info', text: 'Thông tin cá nhân' }),
     h('div', { class: 'field' }, h('label', { for: 'tk-ten', text: 'Họ và tên' }), nameInput),

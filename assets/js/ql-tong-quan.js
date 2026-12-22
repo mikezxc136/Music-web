@@ -42,7 +42,7 @@
       h('p', { class: 'ql-sub', text: 'Tình hình các khóa học và học viên của bạn.' })),
     h('div', { class: 'ql-actions' },
       h('a', { class: 'btn btn-outline btn-sm', href: '../index.html', text: 'Xem trang web' }),
-      h('a', { class: 'btn btn-dark btn-sm', href: 'khoa-hoc.html' }, ql.icon('plus'), 'Soạn bài học')));
+      h('a', { class: 'btn btn-accent btn-sm', href: 'khoa-hoc.html' }, ql.icon('plus'), 'Soạn bài học')));
 
   /* ---------- Chỉ số ---------- */
   var students = unique(data.enrollments.map(function (e) { return e.user_id; }));

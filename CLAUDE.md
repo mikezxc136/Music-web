@@ -5,7 +5,7 @@ Website bán khóa học thanh nhạc của thương hiệu **Học Đàn Hát �
 
 ## Trạng thái hiện tại
 
-**Giai đoạn 1–2.** Trang chủ tĩnh (`index.html`) đã xong. Backend Supabase đã chạy migration `0001`
+**Giai đoạn 1–2.** Trang chủ (`index.html`) đã theo thiết kế chốt ngày 2026-12-22. Backend Supabase đã chạy migration `0001`
 và đã test kết nối từ trang GitHub Pages bằng publishable key (phân quyền đúng).
 
 **Khu quản lý bản 1 đã code** (theo mockup trên canvas thiết kế): `dang-nhap.html` và thư mục
@@ -41,10 +41,12 @@ nút tải video báo "Máy chủ chưa có chức năng mux-upload".
 ## Cấu trúc
 
 ```
-index.html               Trang chủ: header, hero, 3 lộ trình, 3 section khóa học, 3 bước, giáo viên, footer
-assets/css/styles.css    Toàn bộ CSS. Biến màu và font nằm trong :root ở đầu file
-assets/js/data.js        Dữ liệu bài hát (window.HDH_SONGS, window.HDH_GENRES)
-assets/js/main.js        Menu điện thoại, render + lọc bài hát, thông báo "sắp ra mắt"
+NGON-NGU-THIET-KE.md     Chuẩn giao diện (màu, chữ, thành phần). Đọc trước khi sửa giao diện
+index.html               Trang chủ: đầu trang + bài học thử, 3 thẻ khóa học, giáo viên, nội dung từng khóa,
+                         bài hát, 3 bước, hỏi đáp, kêu gọi. Giữ id co-ban, nang-cao, bai-hat (trang khác trỏ tới)
+assets/css/styles.css    Nền tảng chung (biến trong :root, nút, tab, header, footer) và trang chủ
+assets/js/data.js        Bài hát (HDH_SONGS, HDH_GENRES) và mã bài học thử của trang chủ (HDH_TRIAL_LESSON)
+assets/js/main.js        Menu điện thoại, nút học thử, tab nội dung khóa, lọc bài hát, thông báo "sắp ra mắt"
 assets/js/config.js      Cấu hình công khai: supabaseUrl, supabaseAnonKey (được commit)
 assets/js/api.js         Lớp gọi backend: window.HDH.api (đăng nhập, khóa học, đơn hàng, tiến độ)
                          và window.HDH.api.admin cho khu quản lý
@@ -67,7 +69,7 @@ supabase/migrations/     SQL schema + phân quyền. File đã chạy thì khôn
 supabase/functions/      Edge Functions (Deno, TypeScript): mux-upload, mux-playback, mux-webhook;
                          _shared/http.ts (CORS, kết nối Supabase, gọi Mux), _shared/mux.js (ký token, chữ ký webhook)
 supabase/README.md       Cách cài backend, bảng phân quyền, luồng thanh toán
-assets/img/              Logo, favicon. Ảnh bài hát đặt ở assets/img/songs/
+assets/img/              Logo, favicon. Ảnh bài hát đặt ở assets/img/songs/. Hình vẽ sẵn ở assets/img/bia/
 .env.example             Mẫu biến môi trường (được commit)
 .env                     Giá trị thật (KHÔNG commit, đã nằm trong .gitignore)
 .nojekyll                Bắt buộc giữ, để GitHub Pages phục vụ file nguyên trạng
@@ -84,7 +86,11 @@ python3 -m http.server 8080    # rồi mở http://localhost:8080
 
 Trước khi báo xong một thay đổi giao diện, phải mở trang và kiểm tra ở hai bề rộng: **1440px**
 (máy tính) và **390px** (điện thoại). Kiểm tra: không tràn ngang, menu điện thoại mở được, bộ lọc
-bài hát chạy, console không có lỗi.
+bài hát chạy, console không có lỗi. Trang chủ có test tự động:
+
+```bash
+python3 tests/kiem-tra-trang-chu.py
+```
 
 Khu quản lý có test tự động, không cần Supabase:
 
@@ -160,30 +166,27 @@ Không có Deno thì chạy qua npm: `npx -y deno ...`. Sửa Edge Function thì
   admin. Khi bổ sung, thêm policy giới hạn đúng học viên của khóa đó và chỉ lộ họ tên (dùng view),
   không lộ email hay số điện thoại.
 
-## Thiết kế — đã được chủ dự án duyệt, giữ nguyên
+## Thiết kế — đã được chủ dự án chốt 2026-12-22, giữ nguyên
 
-Tone vàng nhạt / kem / ngà trắng theo logo vàng. Không đổi bảng màu, font hay bố cục trang chủ
-nếu không được yêu cầu.
+**Đọc `NGON-NGU-THIET-KE.md` trước khi làm hoặc sửa giao diện.** File đó là chuẩn về màu, chữ, bo góc,
+khoảng cách, thành phần, hình ảnh và thứ tự khối. Không đổi bảng màu, font hay bố cục trang chủ nếu
+không được yêu cầu. Tóm tắt:
 
-| Vai trò | Biến CSS | Giá trị |
-|---|---|---|
-| Nền chính (ngà) | `--ivory` | `#FFFBF0` |
-| Nền phụ (kem) | `--cream` | `#FBF1D3` |
-| Vàng nhấn (theo logo) | `--accent` | `#F2B84B` |
-| Chữ chính, nút đậm (nâu) | `--brown` | `#4A2A10` |
-| Chữ phụ | `--text-2`, `--text-3` | `#6B4A1E`, `#7A5A3A` |
-| Viền | `--line`, `--line-strong` | `#F0E2BC`, `#EBD493` |
-
-- Font: **Be Vietnam Pro** (Google Fonts), độ đậm 400–800.
-- Bo góc: thẻ 22px (`--radius`), khối lớn 28px, nút và nhãn bo tròn hẳn (999px).
-- Bề rộng nội dung tối đa 1200px (`.container`).
-- Icon: SVG nét vẽ inline. Không dùng emoji, không dùng thư viện icon.
+- Tone vàng – be – nâu: nền `--sand` và `--ivory` xen kẽ, chữ `--ink`, một nút vàng `--accent` mỗi nhóm.
+- Font **Be Vietnam Pro**, độ đậm 400 và 600. Bo góc: thẻ `--radius-card`, ô nhập `--radius-input`,
+  nút `--radius-pill`. Không bóng đổ, không gradient, không emoji.
+- Trang bán hàng (trang chủ, chi tiết khóa) dùng thẻ và hình. Trang làm việc (khu quản lý, tài khoản,
+  trang học) đã dùng bộ màu, chữ và thanh menu ngang mới; phần nội dung còn chia bằng `.card`, sẽ
+  chuyển dần sang nhóm bằng đường kẻ như mockup trên canvas thiết kế.
+- Chưa có ảnh thật thì dùng hình vẽ sẵn trong `assets/img/bia/` (SVG phẳng, đúng bảng màu).
+- Khối "Học viên nói gì" và câu hỏi hoàn tiền đang có thuộc tính `hidden`: chỉ mở khi có nội dung thật.
 
 ## Quy ước code
 
 - **Luôn dùng biến màu** trong `:root`, không viết mã hex mới rải rác trong CSS.
-- **Tái dùng class có sẵn** trước khi tạo mới: `.btn` (`.btn-dark`, `.btn-accent`, `.btn-outline`,
-  `.btn-sm`, `.btn-block`), `.pill`, `.container`, `.section`, `.band-cream`, `.card-row`, `.h2`, `.lead`.
+- **Tái dùng class có sẵn** trước khi tạo mới: `.btn` (`.btn-accent` chính, `.btn-outline` phụ,
+  `.btn-soft` tiện ích, `.btn-text`, `.btn-sm`, `.btn-block`), `.text-link`, `.tabs-line`, `.container`,
+  `.section`, `.section-sm`, `.band-ivory`, `.band-butter`, `.on-wood`, `.split`, `.h2`, `.h3`, `.lead`, `.ticks`.
 - CSS theo từng khối có chú thích tiêu đề; thêm khối mới ở cuối, trước phần `@media`.
 - Responsive bằng flex-wrap và grid. Hai điểm ngắt: 900px và 640px.
 - JavaScript thuần trong IIFE, không framework, không thư viện ngoài. Tạo phần tử bằng
@@ -219,7 +222,8 @@ Thiếu thì giữ placeholder và hỏi chủ dự án.
 
 Nút chưa có chức năng thật (đăng nhập, đăng ký, mua khóa, học thử) mang thuộc tính
 `data-soon="Tên tính năng"` để hiện thông báo "sắp ra mắt". Khi làm xong tính năng thì gỡ
-thuộc tính này và trỏ `href` tới trang thật.
+thuộc tính này và trỏ `href` tới trang thật. Nút học thử mang `data-trial`: tự mở bài khi
+`HDH_TRIAL_LESSON` trong `data.js` có mã bài, chưa có thì báo "sắp ra mắt".
 
 ## Bảo mật — không được vi phạm
 

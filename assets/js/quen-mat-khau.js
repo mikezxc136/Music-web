@@ -81,7 +81,7 @@
       newForm.hidden = true;
       done.replaceChildren(
         h('div', { class: 'notice notice-info', role: 'status' }, h('strong', { text: 'Đã đổi mật khẩu.' }), h('span', { text: 'Bạn đang được đăng nhập bằng mật khẩu mới.' })),
-        h('a', { class: 'btn btn-dark btn-sm', href: target, text: 'Tiếp tục' }));
+        h('a', { class: 'btn btn-accent btn-sm', href: target, text: 'Tiếp tục' }));
       done.hidden = false;
     } catch (e) {
       showError(ql.friendly(e));

@@ -6,10 +6,12 @@ Không cần cài đặt hay build — chỉ là HTML, CSS và JavaScript thuầ
 ## Cấu trúc
 
 ```
-index.html               Trang chủ (header, hero, 3 section khóa học, giáo viên, footer)
-assets/css/styles.css    Toàn bộ giao diện; đổi màu tại khối :root ở đầu file
-assets/js/data.js        Danh sách bài hát của section "Học theo bài hát"
-assets/js/main.js        Menu điện thoại, bộ lọc bài hát, thông báo "sắp ra mắt"
+NGON-NGU-THIET-KE.md     Chuẩn giao diện: màu, chữ, thành phần, hình ảnh
+index.html               Trang chủ
+assets/css/styles.css    Giao diện chung và trang chủ; đổi màu tại khối :root ở đầu file
+assets/js/data.js        Danh sách bài hát và mã bài học thử của trang chủ
+assets/js/main.js        Menu điện thoại, tab, bộ lọc bài hát, thông báo "sắp ra mắt"
+assets/img/bia/          Hình vẽ sẵn, dùng khi chưa có ảnh thật
 assets/img/              Logo, favicon; thêm ảnh giáo viên và ảnh bìa bài hát vào đây
 .nojekyll                Báo GitHub Pages phục vụ file nguyên trạng, không qua Jekyll
 ```
@@ -75,12 +77,13 @@ Backend chạy trên Supabase. Cách cài đặt, phân quyền và luồng than
 
 Tìm các chỗ trong ngoặc vuông để thay bằng nội dung thật:
 
-- `index.html`: `[GIÁ]`, `[SỐ BÀI]`, `[THỜI LƯỢNG]`, `[TÊN GIÁO VIÊN]`, `[GIỚI THIỆU NGẮN…]`,
-  `[ẢNH GIÁO VIÊN]`, `[SỐ ĐIỆN THOẠI / ZALO]`, `[EMAIL]`, `[ĐỊA CHỈ]`
-- `assets/js/data.js`: tên bài hát, ca sĩ, giá, ảnh bìa
+- `index.html`: `[GIÁ]`, `[SỐ BÀI]`, `[THỜI LƯỢNG]`, `[GIỚI THIỆU NGẮN…]`, `[SỐ NĂM DẠY]`,
+  `[TRƯỜNG, BẰNG CẤP]`, `[EMAIL]`, `[ĐỊA CHỈ]`; ảnh cô Thanh Vân (thay hai hình trong `assets/img/bia/`)
+- `index.html`, đang ẩn bằng `hidden`: khối "Học viên nói gì", câu hỏi hoàn tiền. Có nội dung thật thì bỏ `hidden`
+- `assets/js/data.js`: tên bài hát, ca sĩ, giá, ảnh bìa; `HDH_TRIAL_LESSON` (mã bài học thử, sau khi đã có video)
 
 ## Chưa có trong giai đoạn này
 
-Các nút Đăng ký khóa học, Học bài này và Bài học thử trên trang chủ hiện chỉ báo "tính năng sắp
-ra mắt". Chưa có trang mua khóa; webhook thanh toán QR chờ chọn nhà cung cấp. Học viên chỉ có khóa
+Các nút Đăng ký khóa học và Học bài này trên trang chủ hiện chỉ báo "tính năng sắp ra mắt". Nút Học
+thử cũng vậy cho tới khi điền `HDH_TRIAL_LESSON`. Chưa có trang mua khóa; webhook thanh toán QR chờ chọn nhà cung cấp. Học viên chỉ có khóa
 khi admin cấp thủ công (Khu quản lý → Học viên → Thêm học viên vào khóa).

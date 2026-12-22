@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Học Đàn Hát — Khóa học thanh nhạc trực tuyến</title>
 <meta name="description" content="Học thanh nhạc qua video theo lộ trình rõ ràng: khóa cơ bản, khóa nâng cao và học theo từng bài hát bạn yêu thích.">
-<meta name="theme-color" content="#FBF1D3">
+<meta name="theme-color" content="#FFFBF0">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Học Đàn Hát — Khóa học thanh nhạc trực tuyến">
 <meta property="og:description" content="Hát đúng, hát hay — bắt đầu từ một hơi thở. Học thanh nhạc qua video theo lộ trình rõ ràng.">
@@ -15,32 +15,29 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Bỏ qua, tới nội dung chính</a>
 
 <!-- ===== HEADER ===== -->
-<header class="site-header">
+<header class="site-header" id="top">
   <div class="container header-inner">
     <a class="brand" href="#top">
-      <img src="assets/img/logo.png" alt="Logo Học Đàn Hát" width="52" height="52">
-      <span class="brand-text">
-        <span class="brand-name">Học Đàn Hát</span>
-        <span class="brand-tag">Piano &amp; Thanh Nhạc</span>
-      </span>
+      <img src="assets/img/logo.png" alt="" width="40" height="40">
+      Học Đàn Hát
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
-      <a href="#co-ban">Khóa cơ bản</a>
-      <a href="#nang-cao">Khóa nâng cao</a>
+      <a href="#khoa-hoc">Khóa học</a>
       <a href="#bai-hat">Học theo bài hát</a>
       <a href="#giao-vien">Giáo viên</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
       <a class="nav-login" href="dang-nhap.html">Đăng nhập</a>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-outline btn-sm" href="dang-nhap.html">Đăng nhập</a>
-      <a class="btn btn-dark btn-sm" href="dang-ky.html">Đăng ký</a>
+      <a class="btn btn-text btn-sm" href="dang-nhap.html">Đăng nhập</a>
+      <a class="btn btn-outline btn-sm" href="dang-ky.html">Đăng ký</a>
       <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
@@ -50,201 +47,281 @@
 
 <main id="main">
 
-<!-- ===== HERO ===== -->
-<section class="hero band-cream" id="top">
+<!-- ===== ĐẦU TRANG: lời hứa, cô giáo, bài học thử ===== -->
+<section class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
-      <span class="pill pill-bordered">Khóa học thanh nhạc trực tuyến</span>
-      <h1>Hát đúng, hát hay — bắt đầu từ một hơi thở.</h1>
-      <p class="hero-lead">Học thanh nhạc qua video theo lộ trình rõ ràng: từ nền tảng hơi thở, lên kỹ thuật nâng cao, đến luyện trọn vẹn bài hát bạn yêu thích.</p>
-      <div class="hero-cta">
-        <a class="btn btn-accent" href="#co-ban">Xem các khóa học</a>
-        <a class="btn btn-outline" href="#" data-soon="Bài học thử">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"></path></svg>
-          Xem bài học thử
-        </a>
+      <h1>Hát&nbsp;đúng, hát&nbsp;hay&nbsp;— bắt&nbsp;đầu từ một&nbsp;hơi&nbsp;thở.</h1>
+      <p class="hero-lead">Học thanh nhạc qua video cùng cô Thanh Vân: từ nền tảng hơi thở, lên kỹ thuật nâng cao, đến luyện trọn vẹn bài hát bạn yêu thích.</p>
+      <div class="btn-row">
+        <a class="btn btn-accent" href="#khoa-hoc">Xem các khóa học</a>
+        <a class="btn btn-outline" href="#" data-trial><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg>Học thử miễn phí</a>
       </div>
+      <ul class="promises">
+        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Mua một lần, xem trọn đời</li>
+        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Không cần biết nhạc lý</li>
+      </ul>
     </div>
     <div class="hero-media">
-      <div class="preview-card">
-        <div class="preview-stage">
-          <div class="key key-1"></div>
-          <div class="key key-2"></div>
-          <div class="key key-3"></div>
-          <div class="key key-3"></div>
-          <div class="key key-2"></div>
-          <div class="key key-1"></div>
-          <a class="play-btn" href="#" data-soon="Bài học thử" aria-label="Phát bài học thử">
-            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="#4A2A10"><path d="M8 5l12 7-12 7z"></path></svg>
-          </a>
-        </div>
-        <div class="preview-meta">
-          <strong>Bài học thử: Lấy hơi bằng cơ hoành</strong>
-          <span>Khóa cơ bản · [THỜI LƯỢNG] phút · Miễn phí</span>
-        </div>
+      <div class="stage">
+        <!-- Có ảnh thật của cô Thanh Vân thì thay src, ví dụ assets/img/giao-vien.jpg, và viết lại alt -->
+        <img class="stage-photo" src="assets/img/bia/co-giao.svg" alt="Hình vẽ minh họa một cô giáo đang hát" width="560" height="440">
+        <a class="trial" href="#" data-trial>
+          <span class="trial-play"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg></span>
+          <span class="trial-text"><strong>Bài học thử: Lấy hơi bằng cơ hoành</strong><span>Khóa cơ bản · [THỜI LƯỢNG] phút · Miễn phí</span></span>
+        </a>
+        <img class="stage-keys" src="assets/img/bia/phim-dan.svg" alt="" width="600" height="56">
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== BA LỘ TRÌNH ===== -->
-<section class="container paths" aria-labelledby="paths-title">
-  <h2 class="h2" id="paths-title">Ba lộ trình, một giọng hát tiến bộ</h2>
-  <p class="lead">Chọn điểm bắt đầu phù hợp với bạn. Mỗi khóa mua một lần, xem lại không giới hạn.</p>
-  <div class="card-row">
-    <a class="path-card" href="#co-ban">
-      <span class="path-num">01</span>
-      <span class="path-title">Khóa cơ bản</span>
-      <span class="path-desc">Cho người mới bắt đầu: hơi thở, khẩu hình, hát đúng cao độ và nhịp.</span>
-      <span class="path-more">Xem lộ trình →</span>
-    </a>
-    <a class="path-card" href="#nang-cao">
-      <span class="path-num">02</span>
-      <span class="path-title">Khóa nâng cao</span>
-      <span class="path-desc">Mở rộng quãng giọng, nốt cao, rung giọng và xử lý sắc thái bài hát.</span>
-      <span class="path-more">Xem lộ trình →</span>
-    </a>
-    <a class="path-card" href="#bai-hat">
-      <span class="path-num">03</span>
-      <span class="path-title">Học theo bài hát</span>
-      <span class="path-desc">Chọn bài bạn thích, giáo viên hướng dẫn từng câu, từng chỗ lấy hơi.</span>
-      <span class="path-more">Xem danh sách bài →</span>
-    </a>
-  </div>
-</section>
-
-<!-- ===== SECTION 1: KHÓA CƠ BẢN ===== -->
-<section class="container section" id="co-ban" aria-labelledby="co-ban-title">
-  <div class="course">
-    <div class="course-info">
-      <span class="pill">Section 1 · Dành cho người mới</span>
-      <h2 class="h2 h2-lg" id="co-ban-title">Khóa cơ bản</h2>
-      <p class="lead">Xây nền tảng vững trước khi hát bất kỳ bài nào. Không cần biết nhạc lý, chỉ cần mỗi ngày 20 phút luyện theo video.</p>
-      <div class="price-box">
-        <div class="price-line">
-          <span class="price">[GIÁ] đ</span>
-          <span class="price-note">· [SỐ BÀI] bài học · xem trọn đời</span>
+<!-- ===== CHỌN KHÓA HỌC ===== -->
+<section class="section band-ivory" id="khoa-hoc" aria-labelledby="khoa-hoc-title">
+  <div class="container">
+    <h2 class="h2" id="khoa-hoc-title">Chọn khóa học phù hợp với bạn</h2>
+    <p class="lead">Chưa học thanh nhạc bao giờ thì bắt đầu từ Khóa cơ bản. Mỗi khóa mua một lần, xem lại không giới hạn.</p>
+    <div class="course-row">
+      <article class="course-tile is-first" id="co-ban">
+        <img class="course-cover" src="assets/img/bia/khoa-co-ban.svg" alt="" width="400" height="240">
+        <span class="course-badge">Nên bắt đầu ở đây</span>
+        <div class="course-body">
+          <span class="small-note">Cho người mới bắt đầu</span>
+          <h3 class="course-name">Khóa cơ bản</h3>
+          <p class="course-desc">Xây nền tảng vững trước khi hát bất kỳ bài nào. Không cần biết nhạc lý.</p>
+          <ul class="ticks">
+          <li>Lấy hơi bằng cơ hoành, giữ hơi</li>
+          <li>Tròn vành rõ chữ tiếng Việt</li>
+          <li>Hát đúng cao độ và nhịp</li>
+          </ul>
+          <div class="course-buy">
+            <div class="price-line"><span class="price">[GIÁ] đ</span><span class="small-note">[SỐ BÀI] bài · xem trọn đời</span></div>
+            <a class="btn btn-accent" href="#" data-soon="Đăng ký khóa cơ bản">Đăng ký khóa cơ bản</a>
+            <a class="text-link" href="#noi-dung" data-outline="noi-dung-co-ban">Xem nội dung khóa ›</a>
+          </div>
         </div>
-        <a class="btn btn-dark btn-block" href="#" data-soon="Đăng ký khóa cơ bản">Đăng ký khóa cơ bản</a>
-        <span class="price-hint">Thanh toán bằng mã QR chuyển khoản, kích hoạt tự động</span>
-      </div>
-    </div>
-    <ol class="lessons" aria-label="Nội dung khóa cơ bản">
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">1</span>
-        <span class="lesson-body"><span class="lesson-title">Hơi thở và tư thế hát</span><span class="lesson-desc">Lấy hơi bằng cơ hoành, giữ hơi, đẩy hơi đều</span></span>
-        <span class="lesson-tag">Học thử</span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">2</span>
-        <span class="lesson-body"><span class="lesson-title">Khẩu hình và phát âm</span><span class="lesson-desc">Mở khẩu hình, tròn vành rõ chữ tiếng Việt</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">3</span>
-        <span class="lesson-body"><span class="lesson-title">Cao độ và cảm âm</span><span class="lesson-desc">Nghe đúng, hát đúng nốt cùng đàn piano</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">4</span>
-        <span class="lesson-body"><span class="lesson-title">Nhịp phách cơ bản</span><span class="lesson-desc">Giữ nhịp, vào câu đúng phách</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">5</span>
-        <span class="lesson-body"><span class="lesson-title">Hoàn thiện bài hát đầu tiên</span><span class="lesson-desc">Ghép kỹ thuật vào một bài hát trọn vẹn</span></span>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<!-- ===== SECTION 2: KHÓA NÂNG CAO ===== -->
-<section class="band-cream" id="nang-cao" aria-labelledby="nang-cao-title">
-  <div class="container section course course-reverse">
-    <ol class="lessons" aria-label="Nội dung khóa nâng cao">
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">1</span>
-        <span class="lesson-body"><span class="lesson-title">Mở rộng quãng giọng</span><span class="lesson-desc">Luyện thanh lên cao, xuống trầm an toàn</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">2</span>
-        <span class="lesson-body"><span class="lesson-title">Giọng ngực, giọng pha, giọng óc</span><span class="lesson-desc">Chuyển giọng mượt, không vỡ tiếng</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">3</span>
-        <span class="lesson-body"><span class="lesson-title">Cộng minh và độ vang</span><span class="lesson-desc">Đặt vị trí âm thanh để giọng dày và sáng</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">4</span>
-        <span class="lesson-body"><span class="lesson-title">Rung giọng và luyến láy</span><span class="lesson-desc">Vibrato tự nhiên, kỹ thuật trang trí câu hát</span></span>
-      </li>
-      <li class="lesson">
-        <span class="lesson-num" aria-hidden="true">5</span>
-        <span class="lesson-body"><span class="lesson-title">Xử lý sắc thái và trình diễn</span><span class="lesson-desc">To nhỏ, nhấn nhả, kể câu chuyện bằng giọng hát</span></span>
-      </li>
-    </ol>
-    <div class="course-info">
-      <span class="pill pill-ivory">Section 2 · Đã có nền tảng</span>
-      <h2 class="h2 h2-lg" id="nang-cao-title">Khóa nâng cao</h2>
-      <p class="lead">Dành cho bạn đã hát đúng và muốn hát hay: chinh phục nốt cao, làm chủ màu giọng và cảm xúc của bài hát.</p>
-      <div class="price-box">
-        <div class="price-line">
-          <span class="price">[GIÁ] đ</span>
-          <span class="price-note">· [SỐ BÀI] bài học · xem trọn đời</span>
+      </article>
+      <article class="course-tile" id="nang-cao">
+        <img class="course-cover" src="assets/img/bia/khoa-nang-cao.svg" alt="" width="400" height="240">
+        <div class="course-body">
+          <span class="small-note">Đã hoàn thành khóa cơ bản</span>
+          <h3 class="course-name">Khóa nâng cao</h3>
+          <p class="course-desc">Dành cho bạn đã hát đúng và muốn hát hay, làm chủ màu giọng và cảm xúc.</p>
+          <ul class="ticks">
+          <li>Mở rộng quãng giọng, lên nốt cao</li>
+          <li>Chuyển giọng mượt, không vỡ tiếng</li>
+          <li>Rung giọng, xử lý sắc thái</li>
+          </ul>
+          <div class="course-buy">
+            <div class="price-line"><span class="price">[GIÁ] đ</span><span class="small-note">[SỐ BÀI] bài · xem trọn đời</span></div>
+            <a class="btn btn-outline" href="#" data-soon="Đăng ký khóa nâng cao">Đăng ký khóa nâng cao</a>
+            <a class="text-link" href="#noi-dung" data-outline="noi-dung-nang-cao">Xem nội dung khóa ›</a>
+          </div>
         </div>
-        <a class="btn btn-dark btn-block" href="#" data-soon="Đăng ký khóa nâng cao">Đăng ký khóa nâng cao</a>
-        <span class="price-hint">Nên hoàn thành khóa cơ bản trước khi học</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== SECTION 3: HỌC THEO BÀI HÁT ===== -->
-<section class="container section" id="bai-hat" aria-labelledby="bai-hat-title">
-  <div class="songs-head">
-    <div class="songs-intro">
-      <span class="pill">Section 3 · Mua lẻ từng bài</span>
-      <h2 class="h2 h2-lg" id="bai-hat-title">Học theo bài hát</h2>
-      <p class="lead">Mỗi bài hát là một khóa ngắn: phân tích giai điệu, chỗ lấy hơi, kỹ thuật cần dùng và bản đệm piano để bạn tập cùng.</p>
-    </div>
-    <div class="chips" id="song-chips" role="group" aria-label="Lọc theo thể loại"></div>
-  </div>
-  <!-- Danh sách bài hát lấy từ assets/js/data.js -->
-  <div class="song-grid" id="song-grid" aria-live="polite"></div>
-  <noscript><p class="songs-empty">Vui lòng bật JavaScript để xem danh sách bài hát.</p></noscript>
-</section>
-
-<!-- ===== BA BƯỚC ===== -->
-<section class="steps" aria-labelledby="steps-title">
-  <div class="container section">
-    <h2 class="h2" id="steps-title">Bắt đầu học chỉ với ba bước</h2>
-    <div class="card-row">
-      <div class="step">
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
-        <span class="step-title">1. Tạo tài khoản học viên</span>
-        <span class="step-desc">Đăng ký bằng email hoặc số điện thoại, xem ngay các bài học thử.</span>
-      </div>
-      <div class="step">
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20.5 14.5v0M14.5 20.5h0M20 20h1v1"></path></svg>
-        <span class="step-title">2. Quét mã QR chuyển khoản</span>
-        <span class="step-desc">Hệ thống tự xác nhận thanh toán và mở khóa học trong ít phút.</span>
-      </div>
-      <div class="step">
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9l5 3-5 3z"></path></svg>
-        <span class="step-title">3. Học video mọi lúc</span>
-        <span class="step-desc">Học trên điện thoại hoặc máy tính, hệ thống ghi nhớ tiến độ của bạn.</span>
-      </div>
+      </article>
+      <article class="course-tile" id="theo-bai-hat">
+        <img class="course-cover" src="assets/img/bia/hoc-theo-bai-hat.svg" alt="" width="400" height="240">
+        <div class="course-body">
+          <span class="small-note">Mua lẻ từng bài</span>
+          <h3 class="course-name">Học theo bài hát</h3>
+          <p class="course-desc">Chọn bài bạn thích, giáo viên hướng dẫn từng câu, từng chỗ lấy hơi.</p>
+          <ul class="ticks">
+          <li>Phân tích giai điệu, chỗ lấy hơi</li>
+          <li>Kỹ thuật cần dùng cho từng câu</li>
+          <li>Bản đệm piano để tập cùng</li>
+          </ul>
+          <div class="course-buy">
+            <div class="price-line"><span class="price">Từ [GIÁ] đ</span><span class="small-note">mỗi bài · xem trọn đời</span></div>
+            <a class="btn btn-outline" href="#bai-hat">Chọn bài hát</a>
+            <span class="small-note">Hợp khi bạn muốn hát ngay một bài</span>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
 
 <!-- ===== GIÁO VIÊN ===== -->
-<section class="container section" id="giao-vien" aria-labelledby="giao-vien-title">
-  <div class="teacher">
-    <!-- Thay bằng <img src="assets/img/giao-vien.jpg" alt="..."> khi có ảnh -->
-    <div class="teacher-photo">[ẢNH GIÁO VIÊN THANH VÂN]</div>
+<section class="section" id="giao-vien" aria-labelledby="giao-vien-title">
+  <div class="container split split-center">
+    <!-- Có ảnh cô Thanh Vân dạy học thì thay src và viết lại alt -->
+    <img class="teacher-photo" src="assets/img/bia/ban-phim.svg" alt="" width="520" height="460" loading="lazy">
     <div class="teacher-body">
-      <span class="eyebrow">GIÁO VIÊN</span>
-      <h2 class="teacher-name" id="giao-vien-title">Thanh Vân</h2>
-      <p class="teacher-bio">[GIỚI THIỆU NGẮN: kinh nghiệm giảng dạy, trường lớp, phong cách dạy của giáo viên.]</p>
-      <a class="btn btn-outline btn-sm" href="#" data-soon="Trang giáo viên">Xem tất cả giáo viên</a>
+      <h2 class="h2" id="giao-vien-title">Học cùng cô Thanh Vân</h2>
+      <p class="lead">[GIỚI THIỆU NGẮN: kinh nghiệm giảng dạy, trường lớp, phong cách dạy của giáo viên.]</p>
+      <dl class="facts">
+        <div><dt>Kinh nghiệm</dt><dd>[SỐ NĂM DẠY]</dd></div>
+        <div><dt>Đào tạo</dt><dd>[TRƯỜNG, BẰNG CẤP]</dd></div>
+        <div><dt>Liên hệ</dt><dd><a class="inline-link" href="tel:0985506205">0985 506 205</a></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NỘI DUNG VÀ KẾT QUẢ ===== -->
+<section class="section band-ivory" id="noi-dung" aria-labelledby="noi-dung-title">
+  <div class="container">
+    <h2 class="h2" id="noi-dung-title">Bạn sẽ học gì, và hát được gì</h2>
+    <div class="tabs-line" id="outline-tabs" role="group" aria-label="Chọn khóa học">
+      <button type="button" aria-pressed="true" aria-controls="noi-dung-co-ban">Khóa cơ bản</button>
+      <button type="button" aria-pressed="false" aria-controls="noi-dung-nang-cao">Khóa nâng cao</button>
+    </div>
+    <div class="outline-panel split" id="noi-dung-co-ban">
+      <div class="outcomes">
+        <h3>Học xong khóa này, bạn sẽ</h3>
+        <ul class="ticks">
+          <li>Lấy hơi bằng cơ hoành, giữ hơi và đẩy hơi đều</li>
+          <li>Mở khẩu hình, phát âm tròn vành rõ chữ</li>
+          <li>Nghe đúng và hát đúng nốt cùng đàn piano</li>
+          <li>Giữ nhịp, vào câu đúng phách và hát trọn một bài</li>
+        </ul>
+      </div>
+      <ol class="syllabus" aria-label="Danh sách bài học">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <span class="what"><strong>Hơi thở và tư thế hát</strong><span class="small-note">Lấy hơi bằng cơ hoành, giữ hơi, đẩy hơi đều</span></span>
+          <a class="text-link" href="#" data-trial>Học thử ›</a>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <span class="what"><strong>Khẩu hình và phát âm</strong><span class="small-note">Mở khẩu hình, tròn vành rõ chữ tiếng Việt</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <span class="what"><strong>Cao độ và cảm âm</strong><span class="small-note">Nghe đúng, hát đúng nốt cùng đàn piano</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">4</span>
+          <span class="what"><strong>Nhịp phách cơ bản</strong><span class="small-note">Giữ nhịp, vào câu đúng phách</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">5</span>
+          <span class="what"><strong>Hoàn thiện bài hát đầu tiên</strong><span class="small-note">Ghép kỹ thuật vào một bài hát trọn vẹn</span></span>
+        </li>
+      </ol>
+    </div>
+    <div class="outline-panel split" id="noi-dung-nang-cao" hidden>
+      <div class="outcomes">
+        <h3>Học xong khóa này, bạn sẽ</h3>
+        <ul class="ticks">
+          <li>Lên cao, xuống trầm an toàn</li>
+          <li>Chuyển giọng mượt, không vỡ tiếng</li>
+          <li>Có giọng hát dày và sáng hơn</li>
+          <li>Rung giọng tự nhiên, kể chuyện bằng giọng hát</li>
+        </ul>
+      </div>
+      <ol class="syllabus" aria-label="Danh sách bài học">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <span class="what"><strong>Mở rộng quãng giọng</strong><span class="small-note">Luyện thanh lên cao, xuống trầm an toàn</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <span class="what"><strong>Giọng ngực, giọng pha, giọng óc</strong><span class="small-note">Chuyển giọng mượt, không vỡ tiếng</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <span class="what"><strong>Cộng minh và độ vang</strong><span class="small-note">Đặt vị trí âm thanh để giọng dày và sáng</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">4</span>
+          <span class="what"><strong>Rung giọng và luyến láy</strong><span class="small-note">Vibrato tự nhiên, kỹ thuật trang trí câu hát</span></span>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">5</span>
+          <span class="what"><strong>Xử lý sắc thái và trình diễn</strong><span class="small-note">To nhỏ, nhấn nhả, kể câu chuyện bằng giọng hát</span></span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HỌC THEO BÀI HÁT ===== -->
+<section class="section" id="bai-hat" aria-labelledby="bai-hat-title">
+  <div class="container">
+    <h2 class="h2" id="bai-hat-title">Học theo bài hát bạn thích</h2>
+    <p class="lead">Mỗi bài hát là một khóa ngắn: phân tích giai điệu, chỗ lấy hơi, kỹ thuật cần dùng và bản đệm piano để bạn tập cùng.</p>
+    <div class="tabs-line" id="song-tabs" role="group" aria-label="Lọc theo thể loại"></div>
+    <!-- Danh sách bài hát lấy từ assets/js/data.js -->
+    <div class="song-grid" id="song-grid" aria-live="polite"></div>
+    <noscript><p class="songs-empty">Vui lòng bật JavaScript để xem danh sách bài hát.</p></noscript>
+  </div>
+</section>
+
+<!-- ===== CẢM NHẬN HỌC VIÊN =====
+     Đang ẩn: chỉ bỏ thuộc tính hidden khi có cảm nhận THẬT và học viên đồng ý cho đăng. Không bịa nội dung. -->
+<section class="section band-ivory" id="cam-nhan" aria-labelledby="cam-nhan-title" hidden>
+  <div class="container">
+    <h2 class="h2" id="cam-nhan-title">Học viên nói gì</h2>
+    <div class="quotes">
+      <figure class="quote">
+        <blockquote>[CẢM NHẬN THẬT CỦA HỌC VIÊN]</blockquote>
+        <figcaption><strong>[TÊN HỌC VIÊN]</strong><span>[KHÓA ĐÃ HỌC]</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BA BƯỚC ===== -->
+<section class="section-sm band-butter" aria-labelledby="ba-buoc-title">
+  <div class="container">
+    <h2 class="h2" id="ba-buoc-title">Bắt đầu học chỉ với ba bước</h2>
+    <ol class="steps">
+      <li>
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+        <div><h3 class="h3">1. Tạo tài khoản học viên</h3><p>Đăng ký bằng email, xem ngay các bài học thử.</p></div>
+      </li>
+      <li>
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14v3M14 20h2M20 20h1v1"></path></svg>
+        <div><h3 class="h3">2. Quét mã QR chuyển khoản</h3><p>Hệ thống tự xác nhận thanh toán và mở khóa học trong ít phút.</p></div>
+      </li>
+      <li>
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9l5 3-5 3z"></path></svg>
+        <div><h3 class="h3">3. Học video mọi lúc</h3><p>Học trên điện thoại hoặc máy tính, hệ thống ghi nhớ tiến độ của bạn.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== HỎI ĐÁP ===== -->
+<section class="section" id="hoi-dap" aria-labelledby="hoi-dap-title">
+  <div class="container split">
+    <div class="faq-intro">
+      <h2 class="h2" id="hoi-dap-title">Câu hỏi thường gặp</h2>
+      <p class="lead">Còn băn khoăn trước khi đăng ký? Gọi <a class="inline-link" href="tel:0985506205">0985 506 205</a> để được tư vấn chọn khóa.</p>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Tôi chưa biết gì về nhạc, có học được không?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></summary>
+        <p>Được. Khóa cơ bản dành cho người mới, không cần biết nhạc lý. Bạn có thể xem bài học thử trước khi đăng ký.</p>
+      </details>
+      <details>
+        <summary>Mua một lần thì xem được bao lâu?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></summary>
+        <p>Trọn đời. Bạn xem lại bao nhiêu lần cũng được, trên mọi thiết bị đăng nhập bằng tài khoản của mình.</p>
+      </details>
+      <details>
+        <summary>Thanh toán thế nào?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></summary>
+        <p>Quét mã QR bằng ứng dụng ngân hàng để chuyển khoản. Hệ thống nhận được tiền là tự mở khóa học, không cần chờ ai xác nhận.</p>
+      </details>
+      <!-- Bỏ thuộc tính hidden khi đã có chính sách hoàn tiền -->
+      <details hidden>
+        <summary>Có được hoàn tiền không?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></summary>
+        <p>[CHÍNH SÁCH HOÀN TIỀN]</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KÊU GỌI CUỐI ===== -->
+<section class="section-sm on-wood" aria-labelledby="bat-dau-title">
+  <div class="container closing">
+    <div>
+      <h2 class="h2" id="bat-dau-title">Bắt đầu Khóa cơ bản hôm nay</h2>
+      <p>[GIÁ] đ · mua một lần, xem trọn đời</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-accent" href="#" data-soon="Đăng ký khóa cơ bản">Đăng ký khóa cơ bản</a>
+      <a class="btn btn-outline" href="#" data-trial>Học thử trước</a>
     </div>
   </div>
 </section>
@@ -255,10 +332,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="#top">
-        <img src="assets/img/logo.png" alt="" width="44" height="44">
-        <span class="brand-name">Học Đàn Hát</span>
-      </a>
+      <strong>Học Đàn Hát</strong>
       <p>Piano &amp; Thanh Nhạc. Học hát bài bản qua video, theo nhịp của riêng bạn.</p>
     </div>
     <div class="footer-col">
@@ -275,9 +349,11 @@
     </div>
   </div>
   <div class="container footer-bottom">
-    © <span id="year">2026</span> Học Đàn Hát ·
-    <a href="#" data-soon="Điều khoản sử dụng">Điều khoản sử dụng</a> ·
-    <a href="#" data-soon="Chính sách bảo mật">Chính sách bảo mật</a>
+    <div>
+      © <span id="year">2026</span> Học Đàn Hát ·
+      <a href="#" data-soon="Điều khoản sử dụng">Điều khoản sử dụng</a> ·
+      <a href="#" data-soon="Chính sách bảo mật">Chính sách bảo mật</a>
+    </div>
   </div>
 </footer>
 

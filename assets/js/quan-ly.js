@@ -225,7 +225,7 @@
         root().replaceChildren(h('div', { class: 'notice', role: 'alert' },
           h('strong', { text: 'Tài khoản này là tài khoản học viên, không có quyền vào khu quản lý.' }),
           h('div', { class: 'ql-actions' },
-            h('a', { class: 'btn btn-dark btn-sm', href: '../tai-khoan.html', text: 'Tới trang tài khoản' }),
+            h('a', { class: 'btn btn-accent btn-sm', href: '../tai-khoan.html', text: 'Tới trang tài khoản' }),
             h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: logout, text: 'Đăng xuất' }))));
         return null;
       }

@@ -214,7 +214,7 @@ async def main():
             pg = await new_page(b, w, logged=False)
             await pg.goto(BASE+'index.html'); await pg.wait_for_selector('.site-header')
             if w==1440:
-                ok('Trang chủ: nút Đăng nhập / Đăng ký trỏ tới trang thật', await pg.get_attribute('.header-actions a.btn-outline','href')=='dang-nhap.html' and await pg.get_attribute('.header-actions a.btn-dark','href')=='dang-ky.html')
+                ok('Trang chủ: nút Đăng nhập / Đăng ký trỏ tới trang thật', await pg.get_attribute('.header-actions a.btn-text','href')=='dang-nhap.html' and await pg.get_attribute('.header-actions a.btn-outline','href')=='dang-ky.html')
             else:
                 await pg.click('.nav-toggle'); ok('[390] Menu điện thoại có mục Đăng nhập', await pg.is_visible('.main-nav .nav-login'))
             await pg.goto(BASE+'dang-ky.html'); await pg.wait_for_selector('#signup-form')

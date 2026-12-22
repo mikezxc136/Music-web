@@ -59,7 +59,7 @@
   /* ---------- Khung trang ---------- */
   var player = h('div', { class: 'player' }, h('p', { class: 'player-msg', text: 'Đang tải video…' }));
   var note = h('p', { class: 'player-note', hidden: true });
-  var nextBtn = next ? h('a', { class: 'btn btn-dark btn-sm next', href: 'hoc.html?bai=' + encodeURIComponent(next.id) }, 'Bài tiếp theo', ql.icon('right', 16)) : null;
+  var nextBtn = next ? h('a', { class: 'btn btn-accent btn-sm next', href: 'hoc.html?bai=' + encodeURIComponent(next.id) }, 'Bài tiếp theo', ql.icon('right', 16)) : null;
   var sideList = h('ol', { class: 'learn-list' });
   var sideProgress = h('div');
 
@@ -120,13 +120,13 @@
     if (user) {
       if (staff) items.push(h('a', { class: 'btn btn-outline btn-sm', href: 'quan-ly/index.html', text: 'Khu quản lý' }));
       items.push(h('a', { class: 'btn btn-outline btn-sm', href: 'tai-khoan.html', text: 'Khóa học của tôi' }));
-      items.push(h('button', { class: 'btn btn-dark btn-sm', type: 'button', text: 'Đăng xuất', onclick: async function () {
+      items.push(h('button', { class: 'btn btn-text btn-sm', type: 'button', text: 'Đăng xuất', onclick: async function () {
         try { await api.signOut(); } catch (_) { /* vẫn chuyển trang */ }
         location.href = 'index.html';
       } }));
     } else {
       items.push(h('a', { class: 'btn btn-outline btn-sm', href: 'dang-nhap.html?next=' + encodeURIComponent(here), text: 'Đăng nhập' }));
-      items.push(h('a', { class: 'btn btn-dark btn-sm', href: 'dang-ky.html', text: 'Đăng ký' }));
+      items.push(h('a', { class: 'btn btn-accent btn-sm', href: 'dang-ky.html', text: 'Đăng ký' }));
     }
     actionsBox.replaceChildren.apply(actionsBox, items);
   }

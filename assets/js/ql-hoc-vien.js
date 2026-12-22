@@ -75,7 +75,7 @@
       h('h1', { class: 'ql-title', text: 'Học viên' }),
       h('p', { class: 'ql-sub', text: students + ' tài khoản. Chọn một người để xem tiến độ, thêm vào khóa hoặc đổi vai trò.' })),
     h('div', { class: 'ql-actions' },
-      h('button', { class: 'btn btn-dark btn-sm', type: 'button', id: 'hv-them', onclick: function () { openGrant(null); } },
+      h('button', { class: 'btn btn-accent btn-sm', type: 'button', id: 'hv-them', onclick: function () { openGrant(null); } },
         ql.icon('user-plus', 18), 'Thêm học viên vào khóa')));
 
   var search = h('input', { class: 'input', id: 'hv-tim', type: 'search', placeholder: 'Tên, email hoặc số điện thoại', autocomplete: 'off' });
@@ -177,7 +177,7 @@
       h('div', { class: 'detail-head' },
         h('span', { class: 'avatar avatar-accent avatar-lg', 'aria-hidden': 'true', text: ql.initials(name) }),
         h('div', { style: 'min-width: 0; display: flex; flex-direction: column' },
-          h('h2', { id: 'hv-ten', style: 'margin: 0; font-size: 20px; font-weight: 800', text: name }),
+          h('h2', { id: 'hv-ten', style: 'margin: 0; font-size: 20px; font-weight: 600', text: name }),
           p.email ? h('span', { class: 'who-sub', text: p.email }) : null,
           p.phone ? h('span', { class: 'who-sub', text: p.phone }) : null,
           p.role && p.role !== 'student' ? h('span', { class: 'tag tag-soft', style: 'align-self: flex-start; margin-top: 4px', text: ql.ROLE[p.role] }) : null)));
@@ -201,7 +201,7 @@
 
     var owned = mine.map(function (r) { return r.courseId; });
     if (D.courses.some(function (c) { return owned.indexOf(c.id) < 0; })) {
-      sec.appendChild(h('div', { class: 'field', style: 'padding-top: 16px; border-top: 1px solid var(--line-soft)' },
+      sec.appendChild(h('div', { class: 'field', style: 'padding-top: 16px; border-top: 1px solid var(--line)' },
         h('span', { class: 'field-label', text: 'Thêm vào khóa học' }),
         h('span', { class: 'hint', text: 'Dùng khi học viên đã trả tiền ngoài hệ thống, ví dụ chuyển khoản rồi xác nhận với bạn qua Zalo.' }),
         h('button', { class: 'btn btn-outline btn-sm', type: 'button', style: 'align-self: flex-start', onclick: function () { openGrant(x.userId); } },
@@ -409,7 +409,7 @@
     });
     var note = h('textarea', { class: 'textarea', id: 'gd-ghi-chu', maxlength: '500', rows: '3', placeholder: 'Ví dụ: Chuyển khoản Vietcombank 17/12, đã xác nhận qua Zalo' });
 
-    var submitBtn = h('button', { class: 'btn btn-dark btn-sm', type: 'submit', text: 'Cấp khóa' });
+    var submitBtn = h('button', { class: 'btn btn-accent btn-sm', type: 'submit', text: 'Cấp khóa' });
     function close() { dlg.close(); }
     var form = h('form', { class: 'modal-body', novalidate: true },
       h('div', { class: 'modal-head' },
@@ -485,7 +485,7 @@
     var btn = h('button', { class: 'btn btn-outline btn-sm', type: 'submit' }, label);
     var armed = false, timer;
     pick.addEventListener('change', function () { armed = false; label.textContent = 'Đổi vai trò'; });
-    var form = h('form', { class: 'field', style: 'padding-top: 16px; border-top: 1px solid var(--line-soft)' },
+    var form = h('form', { class: 'field', style: 'padding-top: 16px; border-top: 1px solid var(--line)' },
       h('label', { for: 'hv-vai-tro', text: 'Vai trò tài khoản' }),
       h('span', { class: 'hint', text: 'Giáo viên: soạn bài cho khóa được giao. Quản trị: toàn quyền, gồm giá, cấp khóa và đổi vai trò người khác. Chỉ trao cho người tin cậy.' }),
       h('div', { class: 'order-row' }, h('div', { style: 'flex: 1 1 180px' }, pick), btn));
@@ -518,7 +518,7 @@
   function steps(r) {
     if (!r.steps.length) return h('p', { class: 'muted small', style: 'margin: 0', text: 'Khóa này chưa có bài đã đăng.' });
     return h('div', null,
-      h('h3', { style: 'margin: 0 0 6px; font-size: 15px; font-weight: 700', text: 'Tiến độ từng bài' }),
+      h('h3', { style: 'margin: 0 0 6px; font-size: 15px; font-weight: 600', text: 'Tiến độ từng bài' }),
       h('ol', { class: 'step-list' }, r.steps.map(function (s, i) {
         var text = s.state === 'done' ? 'Đã xem xong'
           : s.state === 'doing' ? 'Đang xem · dừng ở ' + ql.fmtDuration(s.progress.position_seconds) +
